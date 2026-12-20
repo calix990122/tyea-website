@@ -1,0 +1,15 @@
+{
+  "$comment": "Written by scripts/subset-noto.mjs (npm run fonts). Don't edit: it only records what went into noto-tc-subset.woff2.",
+  "recipe": 1,
+  "features": "ccmp locl rlig liga clig calt rclt kern mark mkmk dist halt chws",
+  "source": "scripts/fonts/NotoSansTC-VF.woff2",
+  "sourceSha256": "c2e58864883303f64d68190a49e3f89d4a0a932791b880cb7ad5ad8b7221d507",
+  "codePoints": 1104,
+  "codePointsSha256": "8b8fe5e26c3a11eac6da12c3691f8ea1e1a6c170be936bcc8304f87daea0bb63",
+  "glyphs": 1085,
+  "axes": [
+    "wght 100-900"
+  ],
+  "bytes": 269124,
+  "sha256": "90def3106c4148dbb06189c0de045e85e1b0132b9c72f9ca50ffd9f14013380f"
+}

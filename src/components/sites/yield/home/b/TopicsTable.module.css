@@ -1,0 +1,56 @@
+/*
+ * Topics table rows: hover, and its keyboard twin on the summary (whose focus
+ * ring stays as it is). A sand tint that reaches a little past the row's
+ * edges, drawn behind the text so contrast only goes up; the topic name
+ * nudging right; the "+" box filling, as it already does on hover. No accent
+ * colour: this table uses sage. Only the transitions depend on motion
+ * settings; with reduced motion the states simply switch.
+ */
+.row {
+  position: relative;
+  isolation: isolate;
+}
+
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -0.75rem;
+  z-index: -1;
+  border-radius: 4px;
+  background: var(--color-sand);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.row:focus-visible::before {
+  opacity: 1;
+}
+
+.row:focus-visible .name {
+  translate: 0.375rem 0;
+}
+
+.row:focus-visible .plus {
+  background-color: var(--color-espresso);
+  color: var(--color-cream);
+}
+
+@media (hover: hover) {
+  .row:hover::before {
+    opacity: 1;
+  }
+
+  .row:hover .name {
+    translate: 0.375rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row::before {
+    transition: opacity 0.3s var(--ease-out-quart);
+  }
+
+  .name {
+    transition: translate 0.5s var(--ease-out-quart);
+  }
+}

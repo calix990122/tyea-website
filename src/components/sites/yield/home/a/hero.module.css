@@ -1,0 +1,221 @@
+/*
+ * Home hero load-in (reference: masked headline lines rise, the picture
+ * eases in from a slight zoom, the CTA slides up last). CSS only, so it also
+ * runs before hydration. Off when the visitor prefers reduced motion.
+ * fill-mode is "backwards": after the animation the element's own styles
+ * apply again, so hover effects keep working.
+ *
+ * Speed: .fade and .media move but never start transparent. The one-liner
+ * and the picture are the page's largest paint, and the browser only counts
+ * it once they are fully opaque, so an opacity fade would hold it back by
+ * the delay plus the fade.
+ *
+ * The caption fades in (.fadeIn) instead of sliding: its headline link
+ * stretches over the whole figure (::after), and a transform on the caption
+ * would anchor that overlay to the caption until the animation ends, then
+ * let it jump to the figure, which counts as a layout shift.
+ */
+
+.hero {
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* A line of type inside a mask; the inner .line rises into view. */
+.mask {
+  display: block;
+  overflow: hidden;
+  /* room for accents and overshoot so the mask never clips a glyph */
+  padding-block: 0.06em 0.08em;
+  margin-block: -0.06em -0.08em;
+}
+
+.line {
+  display: block;
+}
+
+.wordmark {
+  /* Capped by the screen height too (24svh), so short laptop screens keep the whole hero on the first screen. */
+  font-size: clamp(5.5rem, min(1.5rem + 13vw, 24svh), 15rem);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  /* optical: pull the Y back to the text edge */
+  margin-left: -0.045em;
+}
+
+/*
+ * Desktop: the hero fills the first screen (below the announcement bar and
+ * the header) with the CTA card at its bottom right, as in the reference.
+ * The picture's width follows the screen height so the caption and the card
+ * below it still fit: 35.5rem leaves room for the bars, the padding, the
+ * caption and the card. It never drops below 70% of its column.
+ */
+@media (width >= 64rem) {
+  .figure {
+    width: clamp(70%, (100svh - 35.5rem) * 16 / 9, 100%);
+    align-self: flex-end;
+  }
+}
+
+/*
+ * Short desktop screens, such as laptop windows of 1366×657, 1280×689,
+ * 1536×730 or 1024×600: tighter spacing, a smaller caption, and a picture
+ * that shrinks with the height, so both columns and the CTA card stay on the
+ * first screen. The picture's budget is 27.5rem: bars 7.25 + padding 3 +
+ * card 6 + gaps 1.875 + caption about 9 (rounded up).
+ * These rules override the Tailwind classes on the same elements (CSS
+ * modules are unlayered, so they win over Tailwind's utilities layer).
+ */
+@media (width >= 64rem) and (height < 50rem) {
+  .grid {
+    padding-top: 1.25rem;
+  }
+
+  .copy {
+    row-gap: 1.5rem;
+  }
+
+  .taglines,
+  .oneLine {
+    margin-top: 1.25rem;
+  }
+
+  .oneLine {
+    font-size: 1.0625rem;
+  }
+
+  .side {
+    row-gap: 1rem;
+  }
+
+  .figure {
+    width: clamp(50%, (100svh - 27.5rem) * 16 / 9, 100%);
+    row-gap: 0.875rem;
+  }
+
+  .caption {
+    row-gap: 0.5rem;
+  }
+
+  .headline {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+
+  .enTitle {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    font-size: 0.875rem;
+  }
+
+  /* Name, role and organisation run on as one line of text instead of wrapping as blocks. */
+  .guest {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Moved by their load-in, which plays again on a reload: never the anchor a
+     reload's scroll restore goes by (it would land off by the move; motion.css,
+     section 3). */
+  .line,
+  .fade,
+  .media {
+    overflow-anchor: none;
+  }
+
+  .line {
+    animation: rise 1.3s var(--ease-expo) backwards;
+    animation-delay: calc(120ms + var(--i, 0) * 90ms);
+  }
+
+  .fade {
+    animation: fade-up 1.1s var(--ease-expo) backwards;
+    animation-delay: var(--delay, 500ms);
+  }
+
+  .fadeIn {
+    animation: fade-in 1.1s var(--ease-expo) backwards;
+    animation-delay: var(--delay, 500ms);
+  }
+
+  .media {
+    animation: settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: 80ms;
+  }
+}
+
+/*
+ * Scroll (YIELD hero picture only; the TYEA hero shares this file but not
+ * this class): as the picture moves up the screen it pushes in from 1 to
+ * 1.12, anchored at its top edge, so the lower part lags behind the page
+ * like a parallax. A resting zoom or a centred parallax would crop the
+ * thumbnail's own title text, which sits about 6% from its top edge; here
+ * the top edge never moves. Scroll-linked, CSS only (the reader drives it);
+ * browsers without scroll-driven animations show the picture at rest.
+ * Owns `scale` on this wrapper: the load-in above animates `transform` on
+ * .media, the hover zoom `scale` on the img inside.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pushIn {
+      /* moved by the scroll: never a reload's scroll anchor (motion.css, section 3) */
+      overflow-anchor: none;
+      transform-origin: 50% 0;
+      animation: push-in linear both;
+      animation-timeline: view();
+      animation-range: cover 50% cover 100%;
+    }
+  }
+}
+
+@keyframes push-in {
+  to {
+    scale: 1.12;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Transform only: see "Speed" above. */
+@keyframes fade-up {
+  from {
+    transform: translate3d(0, 1rem, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Opacity only: see the caption note above. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Transform only; the frame around the picture clips the zoom. */
+@keyframes settle {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: none;
+  }
+}

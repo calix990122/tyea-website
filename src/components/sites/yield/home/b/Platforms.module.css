@@ -1,0 +1,37 @@
+/*
+ * "Watch and follow" tile grid (home).
+ *
+ * From lg up the reference's 341:209 tile shape lives on the grid rows, not
+ * on the tiles. Every row is at least as tall as one column at that ratio,
+ * and all rows grow together when a tile's text needs more room (the
+ * 8.bit.money blurb wraps to four lines at 1280-1330 px, and a longer
+ * translation could too). The tiles stretch to their row, so their padding
+ * is never cut into and they never widen. Below lg the tiles keep their own
+ * aspect-ratio classes and these rules do not apply.
+ *
+ * 100cqw is the list's width: .tiles is the query container around it.
+ */
+
+.tiles {
+  container-type: inline-size;
+}
+
+.grid {
+  /* Same gap as the heading grid above the list (gap-2.5). */
+  --tile-gap: 0.625rem;
+  gap: var(--tile-gap);
+}
+
+/* lg: three columns */
+@media (width >= 64rem) {
+  .grid {
+    grid-auto-rows: minmax(calc((100cqw - 2 * var(--tile-gap)) / 3 * 209 / 341), 1fr);
+  }
+}
+
+/* xl: four columns */
+@media (width >= 80rem) {
+  .grid {
+    grid-auto-rows: minmax(calc((100cqw - 3 * var(--tile-gap)) / 4 * 209 / 341), 1fr);
+  }
+}

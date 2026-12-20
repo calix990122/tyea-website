@@ -1,0 +1,350 @@
+/*
+ * Page transition: the sheet. motion/dom/transition.ts runs it and
+ * motion/PageTransition.tsx renders its markup (a .pt layer at the top of
+ * <body>, aria-hidden). Reference: on every click the reference site lowers a
+ * sheet over the page, names the page it is going to, then lets the new page
+ * rise out from under it.
+ *
+ * One registered number, --pt (0 open, 1 covered), set by an animation on
+ * the .pt layer and inherited by everything in it, draws the sheet: its lower
+ * edge comes down from the top with a curve that flattens as it lands (like
+ * the menu's curtain), and goes back up the same way to uncover the new page.
+ * The destination's name rises out of a mask on the sheet, with a short
+ * terracotta rule (the screen's one accent) drawn under it while the next
+ * page loads.
+ *
+ * [data-pt-tone="px"] is the 8.bit.money look, for links to that page: the
+ * night sky, a flat edge with a dithered fringe, a gold caret, and motion in
+ * steps like the frames of its videos.
+ *
+ * Phases, on <html data-pt>: "cover" (comes down), "hold" (covers the screen
+ * while the next page loads), "reveal" (goes up), "arrive" (a full page load
+ * that followed a transition: the page opens covered and lifts once read).
+ * While the sheet covers the screen, every animation inside <main> waits, so
+ * the new page's own load-in plays as it is uncovered instead of under it.
+ *
+ * No JavaScript: data-pt is never set and nothing here shows. Reduced
+ * motion: neither the controller nor the boot script runs, and the layer is
+ * not displayed even if the attribute were set.
+ */
+
+@property --pt {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.pt {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  visibility: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-pt] .pt {
+    visibility: visible;
+  }
+
+  /* While the screen is covered, clicks land on the sheet; once it starts to
+     lift, the new page can be used at once. */
+  html[data-pt="cover"] .pt,
+  html[data-pt="hold"] .pt,
+  html[data-pt="arrive"] .pt {
+    pointer-events: auto;
+    cursor: progress;
+  }
+
+  html[data-pt="cover"] .pt {
+    animation: pt-cover 0.66s var(--ease-in-out-expo) both;
+  }
+
+  html[data-pt="hold"] .pt,
+  html[data-pt="arrive"] .pt {
+    --pt: 1;
+  }
+
+  html[data-pt="reveal"] .pt {
+    animation: pt-reveal 0.86s var(--ease-in-out-expo) both;
+  }
+
+  /* 8.bit.money: the same moves in frames. */
+  html[data-pt="cover"] .pt[data-pt-tone="px"] {
+    animation-duration: 0.6s;
+    animation-timing-function: steps(9, jump-end);
+  }
+
+  html[data-pt="reveal"] .pt[data-pt-tone="px"] {
+    animation-duration: 0.7s;
+    animation-timing-function: steps(10, jump-end);
+  }
+
+  /* The name rises out of its mask once the sheet is past the middle of the
+     screen; the rule is drawn while the next page loads. Both keep running
+     from "cover" into "hold" (same animation, so it is not restarted). */
+  html[data-pt="cover"] .pt__title,
+  html[data-pt="hold"] .pt__title {
+    animation: pt-rise 0.9s var(--ease-out-expo) 0.18s both;
+  }
+
+  html[data-pt="cover"] .pt__rule,
+  html[data-pt="hold"] .pt__rule {
+    animation: pt-rule 0.8s var(--ease-in-out-quart) 0.3s both;
+  }
+
+  html[data-pt="cover"] .pt[data-pt-tone="px"] .pt__title,
+  html[data-pt="hold"] .pt[data-pt-tone="px"] .pt__title {
+    animation-timing-function: steps(5, jump-end);
+  }
+
+  html[data-pt="cover"] .pt[data-pt-tone="px"] .pt__rule,
+  html[data-pt="hold"] .pt[data-pt-tone="px"] .pt__rule {
+    animation-timing-function: steps(8, jump-end);
+  }
+
+  /* As the sheet lifts, its label goes up a little faster than it and fades. */
+  html[data-pt="reveal"] .pt__label {
+    animation: pt-label-out 0.62s var(--ease-in-out-expo) both;
+  }
+
+  html[data-pt="reveal"] .pt[data-pt-tone="px"] .pt__label {
+    animation-timing-function: steps(6, jump-end);
+  }
+
+  /* Hold the page's own animations (the hero's lines rising, the 8.bit.money
+     sky, scroll reveals' keyframes) until the sheet starts to lift. */
+  html[data-pt="cover"] main :where(*, *::before, *::after),
+  html[data-pt="hold"] main :where(*, *::before, *::after),
+  html[data-pt="arrive"] main :where(*, *::before, *::after) {
+    animation-play-state: paused !important;
+  }
+}
+
+.pt__sheet {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--color-espresso);
+  color: var(--color-cream);
+  /* The lower edge bows down by up to 16vh mid-way and is flat at rest. */
+  --bow: calc(sin(var(--pt) * 180deg) * 16vh);
+  clip-path: inset(0 0 calc((1 - var(--pt)) * 100%) 0 round 0 0 50% 50% / 0 0 var(--bow) var(--bow));
+}
+
+.pt__label {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding-inline: var(--gutter);
+  text-align: center;
+}
+
+.pt__eyebrow {
+  color: color-mix(in srgb, var(--color-cream) 72%, transparent);
+}
+
+/* Room below the baseline so descenders are not cut by the mask. */
+.pt__mask {
+  display: block;
+  overflow: clip;
+  padding-block: 0.04em 0.12em;
+}
+
+.pt__title {
+  display: block;
+  max-inline-size: 16ch;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 1.3rem + 4.6vw, 5.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.pt__title:lang(zh-Hant-TW) {
+  max-inline-size: 12em;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.pt__rule {
+  display: block;
+  inline-size: min(9rem, 36vw);
+  block-size: 2px;
+  background: var(--color-terracotta);
+  transform-origin: left center;
+}
+
+.pt__dither {
+  display: none;
+}
+
+/* ---- 8.bit.money ------------------------------------------------------ */
+
+.pt[data-pt-tone="px"] .pt__sheet {
+  background: var(--color-px-night);
+  color: #fff1e8;
+  clip-path: inset(0 0 calc((1 - var(--pt)) * 100%) 0);
+}
+
+.pt[data-pt-tone="px"] .pt__eyebrow {
+  color: #c2c3c7;
+}
+
+.pt[data-pt-tone="px"] .pt__title {
+  letter-spacing: -0.02em;
+}
+
+/* A gold block caret after the name, blinking like a prompt. */
+.pt[data-pt-tone="px"] .pt__title::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.42em;
+  block-size: 0.1em;
+  margin-inline-start: 0.12em;
+  background: var(--color-px-gold);
+  vertical-align: baseline;
+}
+
+.pt[data-pt-tone="px"] .pt__rule {
+  block-size: 4px;
+  background: var(--color-px-gold);
+}
+
+/* Two rows of 8px checks under the sheet's edge, like the dithering in the videos. */
+.pt[data-pt-tone="px"] .pt__dither {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--pt) * 100%);
+  block-size: 16px;
+  background: repeating-conic-gradient(var(--color-px-night) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-pt] .pt[data-pt-tone="px"] .pt__title::after {
+    animation: pt-blink 0.9s steps(1, jump-end) infinite;
+  }
+}
+
+@keyframes pt-cover {
+  from {
+    --pt: 0;
+  }
+
+  to {
+    --pt: 1;
+  }
+}
+
+@keyframes pt-reveal {
+  from {
+    --pt: 1;
+  }
+
+  to {
+    --pt: 0;
+  }
+}
+
+@keyframes pt-rise {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes pt-rule {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes pt-label-out {
+  to {
+    transform: translate3d(0, -16vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes pt-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---- The custom cursor during a transition ---------------------------- */
+
+/*
+ * The custom cursor (motion/dom/cursor.ts, motion/cursor.css) sits above the
+ * sheet (z-index 10000) and takes the sheet's colours where it covers the
+ * pointer. While the sheet comes down and the next page loads, its ring is a
+ * quiet spinner: a short arc that circles the ring at rest; on 8.bit.money's
+ * night, its square's bright side steps round, a frame at a time. The
+ * sheet's `cursor: progress` never brings the native cursor back while the
+ * custom one is on: cursor.css hides it with an important rule in an earlier
+ * layer.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-pt="cover"] .fx-cursor__ring,
+  html[data-pt="hold"] .fx-cursor__ring,
+  html[data-pt="arrive"] .fx-cursor__ring {
+    --fx-vw: var(--fx-sm);
+    --fx-vh: var(--fx-sm);
+    --fx-o-sm: 1;
+    --fx-o-lg: 0;
+    --fx-o-disc: 0;
+    --fx-o-frame: 0;
+  }
+
+  html[data-pt="cover"] .fx-cursor__ring .fx-cursor__sm,
+  html[data-pt="hold"] .fx-cursor__ring .fx-cursor__sm,
+  html[data-pt="arrive"] .fx-cursor__ring .fx-cursor__sm {
+    border-color: rgb(var(--fx-ink) / 0.25);
+    border-top-color: rgb(var(--fx-ink) / 0.95);
+    animation: pt-cursor-busy 1.1s cubic-bezier(0.45, 0.1, 0.55, 0.9) infinite;
+  }
+
+  html[data-pt="cover"] .fx-cursor[data-tone="px"] .fx-cursor__ring,
+  html[data-pt="hold"] .fx-cursor[data-tone="px"] .fx-cursor__ring,
+  html[data-pt="arrive"] .fx-cursor[data-tone="px"] .fx-cursor__ring {
+    --fx-ring-shadow: none;
+  }
+
+  html[data-pt="cover"] .fx-cursor[data-tone="px"] .fx-cursor__ring .fx-cursor__sm,
+  html[data-pt="hold"] .fx-cursor[data-tone="px"] .fx-cursor__ring .fx-cursor__sm,
+  html[data-pt="arrive"] .fx-cursor[data-tone="px"] .fx-cursor__ring .fx-cursor__sm {
+    border-color: rgb(var(--fx-ink) / 0.3);
+    border-top-color: rgb(var(--fx-ink));
+    animation: pt-cursor-busy 0.8s steps(4, jump-end) infinite;
+  }
+
+  /* No word while the page is on its way. */
+  html[data-pt="cover"] .fx-cursor__label,
+  html[data-pt="hold"] .fx-cursor__label,
+  html[data-pt="arrive"] .fx-cursor__label {
+    opacity: 0;
+  }
+}
+
+@keyframes pt-cursor-busy {
+  to {
+    rotate: 1turn;
+  }
+}

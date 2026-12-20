@@ -1,0 +1,88 @@
+/*
+ * Episodes rail (reference: the portfolio carousel, vp-07). Slide widths
+ * follow the page grid: one card and a peek on phones, about one and a half
+ * on tablets, exactly three across from 64rem. The track stays aligned with
+ * .y-container even on screens wider than --max-w.
+ *
+ * Widths use container units so they match the track exactly (no
+ * scrollbar maths): `.rail` is the size container, every unit below
+ * resolves against the full-bleed width of the rail.
+ */
+
+.rail {
+  container-type: inline-size;
+}
+
+.rail :global(.y-scroller) {
+  --rail-pad: max(var(--gutter), calc((100cqi - var(--max-w)) / 2 + var(--gutter)));
+  padding-inline: var(--rail-pad);
+  scroll-padding-inline: var(--rail-pad);
+}
+
+.item {
+  width: calc((min(100cqi, var(--max-w)) - 2 * var(--gutter)) * 0.84);
+}
+
+@media (min-width: 40rem) {
+  .item {
+    width: calc((min(100cqi, var(--max-w)) - 2 * var(--gutter)) * 0.58);
+  }
+}
+
+@media (min-width: 64rem) {
+  .item {
+    width: calc((min(100cqi, var(--max-w)) - 4 * var(--gutter)) / 3);
+  }
+
+  /* Three slides or fewer all fit side by side here, so the arrows,
+     counter and progress bar would have nothing to do. */
+  .fits > :not(ul) {
+    display: none;
+  }
+}
+
+/*
+ * Slides that come in from the right as the rail arrives (reference: list
+ * items enter from the side, 2.5rem, +40ms each). Used by the episodes and
+ * Shorts rails: `.reveal` is a [data-reveal] wrapper around the Carousel,
+ * `.slide` the element inside each slide, with its index in --i.
+ *
+ * The whole rail plays at once, when it scrolls in, so slides still off to
+ * the right are never left hidden. The wrapper itself doesn't fade (it holds
+ * the carousel controls). Without JavaScript, or with reduced motion,
+ * RevealObserver never marks it "pending", and none of this applies.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal[data-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .reveal[data-reveal="pending"] .slide {
+    opacity: 0;
+    translate: 2.5rem 0;
+  }
+
+  .reveal[data-reveal="in"] .slide {
+    transition:
+      opacity 0.9s var(--ease-out-quart),
+      translate 1.2s var(--ease-out-expo);
+    transition-delay: calc(60ms + var(--i, 0) * 40ms);
+  }
+
+  /* While a slide is moved, its list item clips it: a slide shifted right
+     would otherwise widen the scroll track, which the carousel measures.
+     Keyboard focus marks the wrapper "done" (RevealObserver), which drops the
+     clip, so focus rings are never cut. */
+  .reveal:is([data-reveal="pending"], [data-reveal="in"]) .clip {
+    overflow: clip;
+    overflow-clip-margin: 0.5rem;
+  }
+
+  /* Focus inside before RevealObserver catches up: show the slides at once. */
+  .reveal:focus-within .slide {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}

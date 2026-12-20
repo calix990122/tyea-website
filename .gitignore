@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build
+.next/
+out/
+build/
+dist/
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel
+.vercel
+
+# Local settings (not project config)
+.claude/settings.local.json
+
+# User-specific skills (not part of the template)
+.claude/skills/customize/
+.claude/skills/release/
+
+# Local temp files
+temp/
+
+# Screenshots and raw captures made while building and reviewing the site.
+# They are large and can be regenerated, so they stay out of the repo.
+docs/design-references/yield/
+docs/research/**/*.png
+docs/research/**/*.html
+docs/research/**/*-info.json
+docs/research/**/raw/
+
+# Git worktrees that Claude Code agents create while they work.
+# Their changes come back through branches, so the folders stay out of the repo.
+.claude/worktrees/

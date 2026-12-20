@@ -1,0 +1,572 @@
+/*
+ * The custom cursor (motion/dom/cursor.ts, started by CursorFx.tsx, which
+ * imports this file). Mouse and trackpad only: on touch screens, under
+ * reduced motion and under forced colours the native cursor stays and none
+ * of this markup exists.
+ *
+ * .fx-cursor              fixed root, above the menu and the page transition;
+ *                         data-state, data-tone, data-px-tone, data-burst
+ *   .fx-cursor__ring      trails the pointer (cursor.ts moves it). Holds the
+ *                         ring's four shapes, one showing at a time:
+ *     .fx-cursor__sm      the ring at rest (36px)
+ *     .fx-cursor__lg      the open ring over links, with a breath of fill (56px)
+ *     .fx-cursor__disc    the filled disc behind a word (84px)
+ *     .fx-cursor__frame   the frame round a [data-cursor-snap] control, at
+ *                         that control's size and corner radius (cursor.ts)
+ *   .fx-cursor__label     the word on the disc ([data-cursor])
+ *   .fx-cursor__burst     the sparks a click throws
+ *   .fx-cursor__dot       exactly on the pointer
+ *
+ * data-state is a token list (match it with ~=): default | link | label |
+ * snap, plus "press" while the button is down and "hidden" while the cursor
+ * is out of play. data-tone is the cursor's own colour: dark (espresso, on
+ * light surfaces), light (cream, on dark ones), media (cream with a soft
+ * shadow, on photos and video) or px (8.bit.money, in that page's PICO-8
+ * colours; data-px-tone: light on its night, dark on cream and gold).
+ *
+ * Motion is transforms and opacity: each shape is drawn at its own size at
+ * rest, so its line stays a crisp 1px, and scales to the size the state asks
+ * for (--fx-vw x --fx-vh, in px) while the shapes cross-fade, all on
+ * ease-out-expo. A new tone swaps in at once: colours aren't animated. On
+ * 8.bit.money nothing glides: shapes swap in one frame and the cursor moves
+ * on a 4px grid, like a game's.
+ *
+ * Every size, colour and timing is a custom property set on the root, so a
+ * rule such as `html[data-pt] .fx-cursor__ring` (the page transition's busy
+ * ring, in src/app/transition.css) can restyle a part on plain specificity.
+ * cursor.ts places the ring, the label and the dot with the translate
+ * property every frame: animate scale, rotate, transform or opacity, never
+ * translate.
+ */
+
+@layer components {
+  .fx-cursor {
+    /* colours, as "r g b" */
+    --fx-ink: 59 42 32; /* the cursor: espresso */
+    --fx-dot-ink: var(--fx-ink);
+    --fx-paper: 254 251 234; /* the word on the disc: cream */
+    /* the ring: the size it shows at (px, unitless) and each shape's own size */
+    --fx-vw: var(--fx-sm);
+    --fx-vh: var(--fx-sm);
+    --fx-press: 1;
+    --fx-sm: 36;
+    --fx-lg: 56;
+    --fx-disc-w: 84;
+    --fx-disc-h: 84;
+    --fx-label-vw: var(--fx-label-d, 84);
+    --fx-label-vh: var(--fx-label-d, 84);
+    --fx-round: 50%;
+    --fx-bw: 1px;
+    /* which shape shows, and how strong its line is */
+    --fx-o-sm: 1;
+    --fx-o-lg: 0;
+    --fx-o-disc: 0;
+    --fx-o-frame: 0;
+    --fx-a-sm: 0.5;
+    --fx-a-lg: 0.72;
+    --fx-a-frame: 0.6;
+    --fx-fill: 0.07;
+    /* the dot */
+    --fx-dot-size: 6px;
+    --fx-dot: 1;
+    --fx-dot-press: 1;
+    /* the word */
+    --fx-label: 0;
+    --fx-label-press: 1;
+    --fx-label-font: var(--font-display);
+    --fx-label-size: 0.6875rem;
+    --fx-label-weight: 600;
+    --fx-label-track: 0.14em;
+    /* the sparks: from the click out past the ring */
+    --fx-spark: 3px;
+    --fx-spark-from: 6px;
+    --fx-spark-to: 24px;
+    /* Halos in the other colour: invisible on the surface the tone was
+       picked for, they keep the cursor in sight where it overhangs another
+       (a ring wider than the button under it) or a surface is misread. */
+    --fx-dot-shadow: 0 0 0 1px rgb(254 251 234 / 0.55);
+    --fx-ring-shadow: 0 0 0 1px rgb(254 251 234 / 0.35);
+    --fx-disc-shadow: 0 0 0 0 transparent;
+    --fx-spark-shadow: none;
+    /* timing */
+    --fx-ease: var(--ease-out-expo);
+    --fx-size-dur: 0.6s;
+    --fx-fade-dur: 0.4s;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10000;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    contain: layout size style;
+    transition: opacity 0.35s var(--fx-ease);
+  }
+
+  .fx-cursor > *,
+  .fx-cursor__ring > *,
+  .fx-cursor__burst > i,
+  .fx-cursor__word {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+
+  /* Containers with no size of their own: what they hold is centred on the
+     point cursor.ts moves them to, and scales about it. */
+  .fx-cursor__ring,
+  .fx-cursor__label,
+  .fx-cursor__burst {
+    width: 0;
+    height: 0;
+  }
+
+  .fx-cursor__ring,
+  .fx-cursor__label,
+  .fx-cursor__dot {
+    will-change: translate;
+  }
+
+  /* ---------- the ring's shapes ---------- */
+
+  .fx-cursor__ring > * {
+    box-sizing: border-box;
+    border-radius: var(--fx-round);
+    transition:
+      scale var(--fx-size-dur) var(--fx-ease),
+      opacity var(--fx-fade-dur) var(--fx-ease);
+  }
+
+  .fx-cursor__sm {
+    width: calc(var(--fx-sm) * 1px);
+    height: calc(var(--fx-sm) * 1px);
+    margin: calc(var(--fx-sm) * -0.5px) 0 0 calc(var(--fx-sm) * -0.5px);
+    border: var(--fx-bw) solid rgb(var(--fx-ink) / var(--fx-a-sm));
+    box-shadow: var(--fx-ring-shadow);
+    opacity: var(--fx-o-sm);
+    scale: calc(var(--fx-vw) * var(--fx-press) / var(--fx-sm)) calc(var(--fx-vh) * var(--fx-press) / var(--fx-sm));
+  }
+
+  .fx-cursor__lg {
+    width: calc(var(--fx-lg) * 1px);
+    height: calc(var(--fx-lg) * 1px);
+    margin: calc(var(--fx-lg) * -0.5px) 0 0 calc(var(--fx-lg) * -0.5px);
+    border: var(--fx-bw) solid rgb(var(--fx-ink) / var(--fx-a-lg));
+    background-color: rgb(var(--fx-ink) / var(--fx-fill));
+    box-shadow: var(--fx-ring-shadow);
+    opacity: var(--fx-o-lg);
+    scale: calc(var(--fx-vw) * var(--fx-press) / var(--fx-lg)) calc(var(--fx-vh) * var(--fx-press) / var(--fx-lg));
+  }
+
+  .fx-cursor__disc {
+    width: calc(var(--fx-disc-w) * 1px);
+    height: calc(var(--fx-disc-h) * 1px);
+    margin: calc(var(--fx-disc-h) * -0.5px) 0 0 calc(var(--fx-disc-w) * -0.5px);
+    background-color: rgb(var(--fx-ink));
+    box-shadow: var(--fx-disc-shadow);
+    opacity: var(--fx-o-disc);
+    scale: calc(var(--fx-vw) * var(--fx-press) / var(--fx-disc-w)) calc(var(--fx-vh) * var(--fx-press) / var(--fx-disc-h));
+  }
+
+  /* Sized to the control by cursor.ts (whole, even pixels, so its line
+     lands on the pixel grid), with the control's own corner radius. */
+  .fx-cursor__frame {
+    width: calc(var(--fx-snap-w, 56) * 1px);
+    height: calc(var(--fx-snap-h, 56) * 1px);
+    margin: calc(var(--fx-snap-h, 56) * -0.5px) 0 0 calc(var(--fx-snap-w, 56) * -0.5px);
+    border: var(--fx-bw) solid rgb(var(--fx-ink) / var(--fx-a-frame));
+    border-radius: var(--fx-snap-r, 10px);
+    box-shadow: var(--fx-ring-shadow);
+    opacity: var(--fx-o-frame);
+    scale: calc(var(--fx-vw) * var(--fx-press) / var(--fx-snap-w, 56))
+      calc(var(--fx-vh) * var(--fx-press) / var(--fx-snap-h, 56));
+  }
+
+  /* ---------- the word, the dot, the sparks ---------- */
+
+  .fx-cursor__label {
+    color: rgb(var(--fx-paper));
+    font-family: var(--fx-label-font);
+    font-size: var(--fx-label-size);
+    font-weight: var(--fx-label-weight);
+    font-synthesis: none;
+    line-height: 1;
+    letter-spacing: var(--fx-label-track);
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: var(--fx-label);
+    scale: calc((0.6 + 0.4 * var(--fx-label)) * var(--fx-label-press));
+    transition:
+      opacity 0.3s var(--fx-ease),
+      scale var(--fx-size-dur) var(--fx-ease);
+  }
+  .fx-cursor__label:lang(zh-Hant-TW) {
+    --fx-label-size: 0.8125rem;
+    --fx-label-track: 0.1em;
+  }
+  .fx-cursor__word {
+    /* the tracking after the last letter, evened out so the word sits centred */
+    padding-inline-start: var(--fx-label-track);
+    transform: translate(-50%, -50%);
+  }
+
+  .fx-cursor__dot {
+    width: var(--fx-dot-size);
+    height: var(--fx-dot-size);
+    margin: calc(var(--fx-dot-size) * -0.5) 0 0 calc(var(--fx-dot-size) * -0.5);
+    border-radius: var(--fx-round);
+    background-color: rgb(var(--fx-dot-ink));
+    box-shadow: var(--fx-dot-shadow);
+    scale: calc(var(--fx-dot) * var(--fx-dot-press));
+    transition: scale 0.45s var(--fx-ease);
+  }
+
+  .fx-cursor__burst > i {
+    --fx-a: calc(var(--i, 0) * 45deg + 22.5deg);
+    width: var(--fx-spark);
+    height: var(--fx-spark);
+    margin: calc(var(--fx-spark) * -0.5) 0 0 calc(var(--fx-spark) * -0.5);
+    border-radius: var(--fx-round);
+    background-color: rgb(var(--fx-spark-ink, var(--fx-ink)));
+    box-shadow: var(--fx-spark-shadow);
+    opacity: 0;
+  }
+  /* Every other spark is smaller and lands shorter, so the burst isn't a perfect star. */
+  .fx-cursor__burst > i:nth-child(even) {
+    --fx-spark: 2px;
+    --fx-spark-reach: 0.72;
+  }
+
+  /* A click: the sparks fly and the ring gives a small kick. Two identical
+     animations: cursor.ts flips data-burst on each click, so a new click
+     restarts them without a reflow, and clears it once they are done. */
+  .fx-cursor[data-burst="a"] .fx-cursor__burst > i {
+    animation: fx-cursor-spark-a 0.5s var(--fx-ease) both;
+  }
+  .fx-cursor[data-burst="b"] .fx-cursor__burst > i {
+    animation: fx-cursor-spark-b 0.5s var(--fx-ease) both;
+  }
+  .fx-cursor[data-burst="a"] :is(.fx-cursor__ring, .fx-cursor__label) {
+    animation: fx-cursor-kick-a 0.55s var(--fx-ease) both;
+  }
+  .fx-cursor[data-burst="b"] :is(.fx-cursor__ring, .fx-cursor__label) {
+    animation: fx-cursor-kick-b 0.55s var(--fx-ease) both;
+  }
+
+  /* ---------- states ---------- */
+
+  /* Links and controls: the ring opens with a breath of fill, the dot shrinks. */
+  .fx-cursor[data-state~="link"] {
+    --fx-vw: var(--fx-lg);
+    --fx-vh: var(--fx-lg);
+    --fx-o-sm: 0;
+    --fx-o-lg: 1;
+    --fx-dot: 0.5;
+    --fx-spark-from: 9px;
+    --fx-spark-to: 31px;
+  }
+  /* [data-cursor]: a filled disc with the word in it (as wide as the word needs, cursor.ts). */
+  .fx-cursor[data-state~="label"] {
+    --fx-vw: var(--fx-label-vw);
+    --fx-vh: var(--fx-label-vh);
+    --fx-o-sm: 0;
+    --fx-o-disc: 1;
+    --fx-dot: 0;
+    --fx-label: 1;
+    /* the sparks come out from under the disc's edge */
+    --fx-spark-from: calc(var(--fx-label-d, 84) * 0.5px - 4px);
+    --fx-spark-to: calc(var(--fx-label-d, 84) * 0.5px + 16px);
+  }
+  /* [data-cursor-snap]: a frame round the control's own box, with its
+     corners. No fill: the control's own hover shows through. */
+  .fx-cursor[data-state~="snap"] {
+    --fx-vw: var(--fx-snap-w, 56);
+    --fx-vh: var(--fx-snap-h, 56);
+    --fx-o-sm: 0;
+    --fx-o-frame: 1;
+    --fx-dot: 0;
+    --fx-spark-from: var(--fx-snap-o, 32px);
+    --fx-spark-to: calc(var(--fx-snap-o, 32px) + 14px);
+  }
+  /* Button down: the ring draws in and the dot swells, quickly; they come
+     back at the usual pace when it is let go. */
+  .fx-cursor[data-state~="press"] {
+    --fx-press: 0.82;
+    --fx-dot-press: 1.5;
+    --fx-label-press: 0.94;
+    --fx-size-dur: 0.3s;
+  }
+  .fx-cursor[data-state~="label"][data-state~="press"] {
+    --fx-press: 0.92;
+  }
+  .fx-cursor[data-state~="snap"][data-state~="press"] {
+    --fx-press: 0.94;
+  }
+  .fx-cursor[data-state~="hidden"] {
+    opacity: 0;
+    transition-duration: 0.2s;
+  }
+
+  /* ---------- tones ---------- */
+
+  /* Cream, on espresso bands, the footer, the open menu and dark cards. */
+  .fx-cursor[data-tone="light"] {
+    --fx-ink: 254 251 234;
+    --fx-paper: 59 42 32;
+    --fx-a-sm: 0.55;
+    --fx-a-lg: 0.75;
+    --fx-a-frame: 0.62;
+    --fx-fill: 0.1;
+    --fx-dot-shadow: 0 0 0 1px rgb(59 42 32 / 0.4);
+    --fx-ring-shadow: 0 0 0 1px rgb(59 42 32 / 0.3);
+  }
+  /* Cream with a soft dark shadow, on photos, video and canvas. */
+  .fx-cursor[data-tone="media"] {
+    --fx-ink: 254 251 234;
+    --fx-paper: 59 42 32;
+    --fx-a-sm: 0.85;
+    --fx-a-lg: 0.95;
+    --fx-a-frame: 0.9;
+    --fx-fill: 0.14;
+    --fx-dot-shadow: 0 1px 5px rgb(25 16 10 / 0.55);
+    --fx-ring-shadow: 0 0 6px rgb(25 16 10 / 0.3), inset 0 0 6px rgb(25 16 10 / 0.24);
+    --fx-disc-shadow: 0 14px 32px -12px rgb(25 16 10 / 0.6);
+    --fx-spark-shadow: 0 0 4px rgb(25 16 10 / 0.5);
+  }
+
+  /* ---------- 8.bit.money: a pixel cursor in the page's own colours ---------- */
+
+  .fx-cursor[data-tone="px"] {
+    --fx-ink: 255 236 39; /* gold */
+    --fx-dot-ink: 255 241 232; /* white */
+    --fx-paper: 12 16 38; /* night */
+    --fx-shade: #000;
+    --fx-sm: 32;
+    --fx-lg: 40;
+    --fx-disc-w: var(--fx-label-w, 96);
+    --fx-disc-h: 40;
+    --fx-label-vw: var(--fx-label-w, 96);
+    --fx-label-vh: 40;
+    --fx-round: 0;
+    --fx-bw: 2px;
+    --fx-a-sm: 1;
+    --fx-a-lg: 1;
+    --fx-a-frame: 1;
+    --fx-fill: 0;
+    --fx-dot-size: 6px;
+    --fx-dot-shadow: 2px 2px 0 var(--fx-shade);
+    --fx-ring-shadow: 2px 2px 0 var(--fx-shade), inset 2px 2px 0 var(--fx-shade);
+    --fx-disc-shadow: 4px 4px 0 var(--fx-shade);
+    --fx-label-font: var(--fx-px-font, var(--font-display)), var(--font-display);
+    --fx-label-size: 0.75rem;
+    --fx-label-weight: 400;
+    --fx-label-track: 0.08em;
+    --fx-spark: 4px;
+    --fx-press-shift: 0px;
+
+    transition: opacity 0.2s steps(2, jump-end);
+  }
+  /* On cream and gold (the box that leads to YIELD, the gold buttons): night,
+     with a white hard shadow that only shows where it overhangs the night. */
+  .fx-cursor[data-tone="px"][data-px-tone="dark"] {
+    --fx-ink: 12 16 38;
+    --fx-dot-ink: 12 16 38;
+    --fx-paper: 255 236 39;
+    --fx-shade: rgb(255 241 232);
+  }
+  /* Over a link the square opens a step and turns white, like a menu's
+     selection box. */
+  .fx-cursor[data-tone="px"][data-state~="link"] {
+    --fx-ink: 255 241 232;
+  }
+  .fx-cursor[data-tone="px"][data-px-tone="dark"][data-state~="link"] {
+    --fx-ink: 12 16 38;
+  }
+  /* Pressing pushes the cursor in by its shadow, like the page's buttons. */
+  .fx-cursor[data-tone="px"][data-state~="press"] {
+    --fx-press: 1;
+    --fx-dot-press: 1.3334;
+    --fx-label-press: 1;
+    --fx-press-shift: 2px;
+    --fx-ring-shadow: none;
+    --fx-disc-shadow: 2px 2px 0 var(--fx-shade);
+  }
+  /* In whole frames: nothing glides or fades, it swaps. */
+  .fx-cursor[data-tone="px"] :is(.fx-cursor__ring > *, .fx-cursor__label, .fx-cursor__dot) {
+    transition: none;
+  }
+  .fx-cursor[data-tone="px"] .fx-cursor__ring > * {
+    translate: var(--fx-press-shift) var(--fx-press-shift);
+  }
+  .fx-cursor[data-tone="px"] .fx-cursor__label {
+    scale: 1;
+  }
+  .fx-cursor[data-tone="px"] .fx-cursor__word {
+    transform: translate(calc(-50% + var(--fx-press-shift)), calc(-50% + var(--fx-press-shift)));
+  }
+  .fx-cursor[data-tone="px"] .fx-cursor__label:lang(zh-Hant-TW) {
+    --fx-label-size: 0.8125rem;
+  }
+  /* Four pixels that step out to the corners, in the videos' colours. */
+  .fx-cursor[data-tone="px"] .fx-cursor__burst > i:nth-child(even) {
+    visibility: hidden;
+  }
+  .fx-cursor[data-tone="px"] .fx-cursor__burst > i:nth-child(1) {
+    --fx-dx: -1;
+    --fx-dy: -1;
+  }
+  .fx-cursor[data-tone="px"] .fx-cursor__burst > i:nth-child(3) {
+    --fx-dx: 1;
+    --fx-dy: -1;
+    --fx-spark-ink: 255 0 77; /* red */
+  }
+  .fx-cursor[data-tone="px"] .fx-cursor__burst > i:nth-child(5) {
+    --fx-dx: 1;
+    --fx-dy: 1;
+    --fx-spark-ink: 0 228 54; /* green */
+  }
+  .fx-cursor[data-tone="px"] .fx-cursor__burst > i:nth-child(7) {
+    --fx-dx: -1;
+    --fx-dy: 1;
+    --fx-spark-ink: 41 173 255; /* blue */
+  }
+  .fx-cursor[data-tone="px"][data-burst="a"] .fx-cursor__burst > i {
+    animation: fx-cursor-pixel-a 0.4s steps(4, jump-end) both;
+  }
+  .fx-cursor[data-tone="px"][data-burst="b"] .fx-cursor__burst > i {
+    animation: fx-cursor-pixel-b 0.4s steps(4, jump-end) both;
+  }
+  /* No kick: the press and the pixels say it. */
+  .fx-cursor[data-tone="px"][data-burst] :is(.fx-cursor__ring, .fx-cursor__label) {
+    animation: none;
+  }
+
+  /* Out of play wherever the native cursor must stay (cursor.ts doesn't start there either). */
+  @media (prefers-reduced-motion: reduce), (forced-colors: active), (hover: none), (pointer: coarse), print {
+    .fx-cursor {
+      display: none !important;
+    }
+  }
+}
+
+@keyframes fx-cursor-spark-a {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--fx-a)) translateX(var(--fx-spark-from)) scale(1);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--fx-a))
+      translateX(calc(var(--fx-spark-from) + (var(--fx-spark-to) - var(--fx-spark-from)) * var(--fx-spark-reach, 1)))
+      scale(0.4);
+  }
+}
+@keyframes fx-cursor-spark-b {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--fx-a)) translateX(var(--fx-spark-from)) scale(1);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--fx-a))
+      translateX(calc(var(--fx-spark-from) + (var(--fx-spark-to) - var(--fx-spark-from)) * var(--fx-spark-reach, 1)))
+      scale(0.4);
+  }
+}
+@keyframes fx-cursor-kick-a {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: scale(1.09);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes fx-cursor-kick-b {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: scale(1.09);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes fx-cursor-pixel-a {
+  0% {
+    opacity: 1;
+    transform: translate(calc(var(--fx-dx, 1) * 12px), calc(var(--fx-dy, 1) * 12px));
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--fx-dx, 1) * 28px), calc(var(--fx-dy, 1) * 28px));
+  }
+}
+@keyframes fx-cursor-pixel-b {
+  0% {
+    opacity: 1;
+    transform: translate(calc(var(--fx-dx, 1) * 12px), calc(var(--fx-dy, 1) * 12px));
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--fx-dx, 1) * 28px), calc(var(--fx-dy, 1) * 28px));
+  }
+}
+
+/*
+ * The native cursor is hidden only once cursor.ts has drawn its own (it adds
+ * html.fx-has-cursor after the first real mouse move), so the page never shows
+ * no cursor at all. Text fields, selects and frames (the YouTube player) keep
+ * the native one; cursor.ts hides its own there (keep the two lists in step).
+ * In the base layer: important declarations in an earlier layer win, so this
+ * also beats the carousel's "grabbing" (globals.css, components layer) and
+ * the page transition's "progress" (transition.css); the cursor shows both
+ * itself.
+ */
+@layer base {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    html.fx-has-cursor,
+    html.fx-has-cursor * {
+      cursor: none !important;
+    }
+    html.fx-has-cursor
+      :is(
+        iframe,
+        textarea,
+        select,
+        input:not(
+            [type="button"],
+            [type="submit"],
+            [type="reset"],
+            [type="checkbox"],
+            [type="radio"],
+            [type="range"],
+            [type="color"],
+            [type="file"],
+            [type="image"],
+            [type="hidden"]
+          ),
+        [contenteditable]:not([contenteditable="false"]),
+        [contenteditable]:not([contenteditable="false"]) *
+      ) {
+      cursor: auto !important;
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "comingSoon": { "enabled": true },
+  "episodes": [
+    {
+      "number": 1,
+      "slug": "ep1-eric-lin-reits",
+      "youtubeId": "kielm_fRvcI",
+      "publishedAt": "2026-09-28",
+      "publishedTime": "18:10:07",
+      "recordedAt": "2026-09-25",
+      "duration": "17:35",
+      "title": {
+        "zh": "買不起房，也能投資不動產？REIT 總經理揭密：不用買房就能參與，但這些風險你要先知道！ ft. 樂富一號 REIT 總經理 林超驊《YIELD》EP 1",
+        "en": "Can't afford a house? You can still invest in real estate. A REIT GM explains how, and the risks to know first."
+      },
+      "guest": {
+        "name": { "en": "Eric Lin", "zh": "林超驊" },
+        "role": { "en": "General Manager", "zh": "總經理" },
+        "org": { "en": "Millerful No.1 REIT", "zh": "樂富一號 REIT" },
+        "approved": true
+      },
+      "topics": ["real-estate", "investing", "careers"],
+      "cardLine": { "en": "Can't afford a home? A REIT general manager on other ways into property, and the risks", "zh": "買不起房，也能參與不動產？REIT 總經理談入門與風險" },
+      "summary": {
+        "en": "With Taipei's house-price-to-income ratio at about 14.6 times (statistics cited by Taiwan's central bank, as reported by UDN), are young people shut out of property for good? In YIELD's first episode, Eric Lin, General Manager of Millerful No.1 REIT, explains how a REIT turns cash-generating properties into a fund split into small units, and says that in Taiwan NT$10,000 is enough to become a REIT investor and an indirect part-owner of properties such as a shopping mall. He also pushes back on “buy it and it'll go up”, explains why renting first can make sense, and shares why he always tells young people to give others the chance to say no.",
+        "zh": "根據中央銀行引用、聯合新聞網報導的統計，台北市房價所得比約 14.6 倍，年輕人是不是注定與不動產無緣？《YIELD》第一集邀請樂富一號 REIT 總經理林超驊，說明 REIT 如何把能產生現金流的物業做成基金、切成像股票一樣的小單位；他說在台灣，一萬元就能成為 REIT 投資人，間接擁有購物中心這類物業的一小部分。他也拆解「買了就會漲」的迷思，說明為什麼一開始租屋可能更適合，並分享他為什麼總是建議年輕人「給對方一個拒絕你的機會」。"
+      },
+      "seoDescription": {
+        "en": "Millerful No.1 REIT General Manager Eric Lin explains how REITs work, how NT$10,000 can get you started in Taiwan, and why property doesn't always go up.",
+        "zh": "樂富一號 REIT 總經理林超驊說明 REIT 怎麼運作、在台灣怎麼用一萬元起步，以及為什麼房子不是買了就一定會漲。"
+      },
+      "takeaways": [
+        {
+          "t": 421,
+          "en": "How a REIT works, as Lin describes it: a professional team picks properties that generate cash flow, turns them into a fund and splits it into small units, like shares. He says that in Taiwan NT$10,000 is enough to become a REIT investor and, through the fund, to own a small indirect stake in properties such as a shopping mall.",
+          "zh": "林超驊說明 REIT 的運作方式：由專業團隊挑選能產生現金流的物業，做成一檔基金，再切割成像股票一樣的小單位。他說，在台灣一萬元就能成為 REIT 投資人，透過基金間接成為購物中心這類物業的小股東。"
+        },
+        {
+          "t": 515,
+          "en": "Lin says a REIT sits between fixed income (low risk, low return) and stocks (prices swing up and down: higher risk, but sometimes a much higher return). In his view, that middle position makes a REIT a good fit if you're just starting to invest, especially if real estate interests you.",
+          "zh": "林超驊說，REIT 介於固定收益（風險低、報酬也低）和股票（股價上上下下、風險高，但有時報酬也很高）之間。他認為，正因為介於兩者之間，REIT 很適合剛開始學投資的人，尤其是對不動產有興趣的人。"
+        },
+        {
+          "t": 560,
+          "en": "Lin's answer to “we'll never afford a home” is yes and no. Fresh graduates can't buy in Taipei's prime districts, which he calls reasonable, but there are always homes you can afford, just not necessarily in the location or quality you'd like. Buying also doesn't have to be the first goal: from an investment point of view, rent in Taiwan is relatively cheap, and renting while putting what you save into sensible investments may bring a better return. Nobody can afford a home at the start, he says, so plan for it step by step.",
+          "zh": "林超驊對「我們以後買不起房」的回答是：是，也不是。剛畢業買不起台北精華區的房子很合理，但一定有買得起的房子，只是地段或品質不一定是你喜歡的。一開始也不一定要以買房為目標：從投資的角度來看，台灣的租金相對便宜，先租屋、把省下來的錢拿去做合理的投資，可能會有更好的報酬。他說，大家一開始都買不起房子，要慢慢地規劃。"
+        },
+        {
+          "t": 798,
+          "en": "Lin's view: “buy it and it'll go up” is a myth, especially for homes in Taiwan. Prices don't rise forever, so analyze the fair price, supply and demand, and location before you buy (offices close to a bus stop and an MRT station are easier to lease), and walk away if the price is too high, as his team has done. Don't fall in love with your investment.",
+          "zh": "林超驊認為，「買了就會漲」是迷思，台灣的住宅尤其如此。價格不會一直漲，買之前要分析合理價格、供需和地段（公車站、捷運站都很近的辦公大樓比較好租）；價格太高就不要追，他們也因此放棄過一些案子。不要愛上你的投資標的。"
+        },
+        {
+          "t": 946,
+          "en": "Lin's advice for young people: give the other side a chance to say no, because if you never try, they never get the chance to say yes, and the worst case is just a rejection. His own example: in the last year of his PhD he sent his résumé to McKinsey without expecting an offer, and got one.",
+          "zh": "林超驊給年輕人的建議：要給對方一個拒絕你的機會，因為你不去試，對方連答應你的機會都沒有；最壞的情況，頂多就是被拒絕。他自己的例子：博士班最後一年把履歷寄給麥肯錫，根本沒想到會拿到工作機會，結果真的被錄取了。"
+        }
+      ],
+      "quotes": [
+        { "t": 653, "en": "Nobody can afford a home at the start. You just have to plan for it, step by step.", "zh": "大家一開始都買不起房子，但你要慢慢地規劃。" },
+        { "t": 876, "en": "So don't fall in love with your investment.", "zh": "所以，不要愛上你的投資標的。" },
+        {
+          "t": 949,
+          "en": "Whenever an opportunity comes up, I always say: give the other side a chance to say no to you.",
+          "zh": "遇到任何機會，我都會說：你要給對方一個拒絕你的機會。"
+        }
+      ],
+      "chapters": [
+        { "t": 0, "zh": "本集精華", "en": "Highlights" },
+        { "t": 20, "zh": "YIELD 開場", "en": "Opening" },
+        { "t": 38, "zh": "本集介紹", "en": "Intro" },
+        { "t": 76, "zh": "你現在在做什麼？", "en": "What do you do?" },
+        { "t": 144, "zh": "土木博士，怎麼走進金融？", "en": "How did a civil-engineering PhD end up in finance?" },
+        { "t": 397, "zh": "幾千塊，能擁有一間商場嗎？", "en": "Can a few thousand NT$ buy a piece of a mall?", "feature": false },
+        { "t": 541, "zh": "我們真的買不起房子嗎？", "en": "Will our generation ever afford a home?" },
+        { "t": 658, "zh": "哪個案子讓你最有成就感？", "en": "Which deal are you proudest of?" },
+        { "t": 788, "zh": "買了就一定會漲？", "en": "Does property always go up?" },
+        { "t": 885, "zh": "給 16 歲的自己一句話？", "en": "What would you tell your 16-year-old self?" },
+        { "t": 1033, "zh": "結尾", "en": "Outro" }
+      ],
+      "shorts": [
+        { "youtubeId": "9xam_yXwPHY", "title": { "zh": "一萬塊，就能當商場房東？", "en": "Can NT$10,000 make you a shopping-mall landlord?" } },
+        { "youtubeId": "Lg04P1m7OL0", "title": { "zh": "沒錢，也敢談一筆 140 億的交易", "en": "No money yet, but he dared to negotiate a deal worth NT$14 billion" } },
+        { "youtubeId": "cC8gBz3ycVY", "title": { "zh": "房子買了就一定會漲？", "en": "Does property always go up once you buy it?" } },
+        { "youtubeId": "s2sEBfc8594", "title": { "zh": "買不起房，是政府的錯？", "en": "Can't afford a home: is it the government's fault?" } },
+        { "youtubeId": null, "title": { "zh": "被拒絕？最壞也就這樣", "en": "Rejected? That's the worst that can happen" } }
+      ],
+      "sources": [
+        {
+          "label": {
+            "en": "Taipei house-price-to-income ratio of 14.6: domestic and international statistics cited by the Central Bank of the Republic of China (Taiwan), as reported by udn.com, 13 July 2026",
+            "zh": "台北市房價所得比 14.6 倍：中央銀行引用之國內外統計，聯合新聞網報導（2026 年 7 月 13 日）"
+          },
+          "url": "https://house.udn.com/house/story/123591/9624677"
+        }
+      ],
+      "disclaimer": {
+        "en": "This episode is an educational interview, not investment advice. Investing involves risk, so make your own assessment. The guest's views are his own and do not represent his employer.",
+        "zh": "本集為教育性質的訪談，不構成任何投資建議，投資有風險，請自行評估。來賓分享為個人觀點，不代表其任職機構立場。"
+      }
+    },
+    {
+      "number": 2,
+      "slug": "ep2-daniel-tseng-corning",
+      "youtubeId": "foA_4WcotL8",
+      "publishedAt": "2026-10-26",
+      "publishedTime": "18:00:11",
+      "recordedAt": "2026-10-24",
+      "duration": "18:15",
+      "title": {
+        "zh": "念對科系就穩了？英文一定要很好？外商總裁給 16 歲的你兩句忠告 ft. 康寧顯示科技中國 總裁兼總經理 曾崇凱《YIELD》EP 2",
+        "en": "Does the right major lock in your career? Do you need perfect English? A multinational president's advice to 16-year-olds."
+      },
+      "guest": {
+        "name": { "en": "Daniel Tseng", "zh": "曾崇凱" },
+        "role": { "en": "President & General Manager", "zh": "總裁兼總經理" },
+        "org": { "en": "Corning Display Technologies China", "zh": "康寧顯示科技中國" },
+        "orgShort": { "en": "Corning" },
+        "approved": true
+      },
+      "topics": ["careers", "investing"],
+      "cardLine": { "en": "Does the right major set your career? Do you need perfect English? A president answers.", "zh": "念對科系就穩了？英文一定要很好？外商總裁這樣回答" },
+      "summary": {
+        "en": "Daniel Tseng, President & General Manager of Corning Display Technologies China, answers two questions many students ask: does the right major lock in your career, and do you need perfect English to work at a multinational? He also traces how the glass in a phone screen passes through several companies and countries, walks through his busiest day, and explains why, in his view, finding work you love comes before pay, which no one can predict over a long career. He admits his first paycheck went into his first employer's stock and vanished, and he leaves 16-year-olds with two lines: “Don't\u00a0phase\u00a0out” and “Don't\u00a0burn\u00a0out.”",
+        "zh": "康寧顯示科技中國總裁兼總經理曾崇凱，回答兩個很多學生都想問的問題：念對科系，職涯是不是就穩了；在外商工作，英文是不是一定要很好。他也聊到一片手機螢幕玻璃要經過幾家公司、幾個國家才到你手上，他最忙的一天怎麼過，以及為什麼他認為賺多少錢說不準，找到自己熱愛的工作卻永遠是對的。他坦白第一份薪水拿去認了公司的股票，結果全泡湯，也給 16 歲的你兩句話：「Don't\u00a0phase\u00a0out」和「Don't\u00a0burn\u00a0out」。"
+      },
+      "seoDescription": {
+        "en": "Daniel Tseng, President & General Manager of Corning Display Technologies China, on majors, English at work, money vs. passion and a lost first paycheck.",
+        "zh": "康寧顯示科技中國總裁兼總經理曾崇凱，談念對科系是否就穩、在外商英文要多好、先看錢還是看熱情，以及第一份薪水全泡湯的經驗。"
+      },
+      "takeaways": [
+        {
+          "t": 424,
+          "en": "Tseng's answer to “you need perfect English at a multinational” is “true and false”: good English is hard to define, and at an American company everyday conversation matters too. He says many of his colleagues handle email and calls fine but can't make small talk during the cocktail half hour that opens many dinners. His advice: build a personal connection by learning what the other person cares about (the team they support, the food they like, topics to avoid), know who you're talking to and what you want to say before you start, and if they don't want to keep talking, move on rather than cling.",
+          "zh": "曾崇凱對「在外商，英文一定要很好」的回答是「對也錯」：很難定義怎樣才叫好，而且在美商，日常的溝通也很重要。他說很多同仁每天寫 email、打電話都沒問題，但很多聚餐的前半小時是雞尾酒時間，要 hang out、要聊天的時候，他們就不會了。他的建議是：先了解對方喜歡什麼球隊、什麼食物、有什麼禁忌不能提，建立個人的連結；開口前先知道要跟誰談、要談什麼；如果對方不想再聊，要見好就收，不要硬纏著人家。"
+        },
+        {
+          "t": 522,
+          "en": "Tseng's answer to “the right major means a stable career” is “true and false”, and he leans towards false. A degree and a major are just a ticket in; what really protects you is learning nonstop once you're in. Instead of switching tracks, he suggests building knowledge in other fields to strengthen what you already know, rather than throwing it away. His example: a friend who was a police officer, studied English, became an officer in international anti-money-laundering work, and now heads anti-money-laundering compliance at a bank, with his police background as the foundation.",
+          "zh": "曾崇凱對「只要念對科系，以後職涯就很穩定」的回答是「對與錯」，但他比較偏向「錯」。學歷和科系只是一張門票，進來之後不斷學習，才是真正保險的路。與其換跑道，他提出另一個做法：跨領域學習，用不同領域的知識強化過去所學，不要把過去丟掉。他舉一位朋友為例：原本是警察，後來去念英文，成了國際洗錢防治的刑警，現在在銀行當洗錢防治的法務長，警察背景反而成了他做洗錢防治的基礎。"
+        },
+        {
+          "t": 613,
+          "en": "Tseng's view: over a long career you never know how much you'll earn, and it isn't up to you, but finding work you love is always right, because that is what gets you back up when things go wrong. The harder part, he says, is figuring out what you actually like. He suggests three ways: an aptitude test, part-time jobs and internships, and clubs, which he calls the best value you'll ever get.",
+          "zh": "曾崇凱的看法：職涯這麼長，賺多少錢不是我們能決定的，但找到自己熱愛的工作永遠是對的，因為只有它會讓你在挫折時站得起來。他認為更難的是發現自己到底喜歡什麼，並建議三個方法：做性向測驗、打工和實習，還有好好玩社團，他說這是 CP 值最高的過程。"
+        },
+        {
+          "t": 827,
+          "en": "His first paycheck went into shares his first employer was offering to staff, and every bit of that money was lost. He doesn't complain, since it was his choice. If he could do it again, he'd split the paycheck into a few parts and use one to buy an ETF he'd never sell, as a keepsake, to see what it has grown into by the time he retires. This is his personal reflection, not investment advice.",
+          "zh": "他工作後領到的第一份薪水，剛好遇上公司在認股，就拿去認了公司的股票，後來那些錢都不見了。他說沒什麼好抱怨，那是自己的選擇；但如果重來一次，他會把薪水切成幾塊，其中一塊買一支不會賣的 ETF 當紀念，看看到退休時會變成什麼樣子。這是他個人的回顧，不是投資建議。"
+        },
+        {
+          "t": 899,
+          "en": "Tseng's advice to his 16-year-old self comes in two parts. “Don't phase out”: stay hungry to learn, learn widely and deeply across different fields, and learn efficiently, because a lot of the information we're forced to take in every day is junk. “Don't burn out”: don't push through on empty, and find your own way to unwind. His is a cup of tea or coffee, the lights off except one small lamp, and good music.",
+          "zh": "曾崇凱給 16 歲自己的話分成兩部分。「Don't phase out」：保持對學習的飢渴，廣泛而且有深度地跨領域學習，也要有效率地學，因為在資訊爆炸的時代，我們每天被迫學的東西很多是垃圾。「Don't burn out」：不要硬撐，找到讓自己放鬆、紓壓的方法；他的方法是泡杯茶或咖啡，把燈關掉、留一盞小燈，聽聽好的音樂。"
+        }
+      ],
+      "quotes": [
+        { "t": 529, "en": "Your degree and your major are just a ticket in.", "zh": "我覺得學歷、包括科系，只是一張門票。" },
+        { "t": 733, "en": "What's the worst thing in life? Having no choices.", "zh": "人生最怕什麼？人生最怕沒有選擇。" },
+        { "t": 1042, "en": "Don't phase out. Don't burn out.", "zh": "Don't phase out. Don't burn out." }
+      ],
+      "chapters": [
+        { "t": 0, "zh": "本集精華", "en": "Highlights" },
+        { "t": 33, "zh": "YIELD 開場", "en": "Opening" },
+        { "t": 53, "zh": "快問快答", "en": "Quick-fire round" },
+        { "t": 130, "zh": "一片螢幕玻璃，要經過幾家公司？", "en": "How many companies does one screen's glass pass through?" },
+        { "t": 223, "zh": "總經理最忙的一天長怎樣？", "en": "What does a president's busiest day look like?" },
+        { "t": 307, "zh": "了解每個人，帶來什麼好處？", "en": "What do you gain from knowing every employee?" },
+        { "t": 369, "zh": "對或錯：當總經理就不用加班？", "en": "True or false: presidents don't work overtime" },
+        { "t": 415, "zh": "對或錯：在外商，英文一定要很好？", "en": "True or false: you need perfect English at a multinational" },
+        { "t": 505, "zh": "對或錯：念對科系，職涯就穩了？", "en": "True or false: the right major sets your career" },
+        { "t": 599, "zh": "先看錢，還是先看熱情？", "en": "Money first, or passion first?" },
+        { "t": 710, "zh": "如果 17 歲重來，還會走一樣的路？", "en": "If you were 17 again, would you take the same path?" },
+        { "t": 809, "zh": "第一份薪水怎麼花？", "en": "What did you do with your first paycheck?" },
+        { "t": 885, "zh": "給 16 歲的自己一句話？", "en": "One sentence for your 16-year-old self?" },
+        { "t": 1074, "zh": "結語", "en": "Wrap-up" }
+      ],
+      "shorts": [
+        { "youtubeId": "LsB6PYh69z0", "title": { "zh": "你的手機玻璃只有 0.25mm…", "en": "Your phone glass is only 0.25 mm thick…" } },
+        { "youtubeId": "AFExe6ln4lE", "title": { "zh": "總裁的第一份薪水全拿去買股票，結果…", "en": "The president put his whole first paycheck into stock, and then…" } },
+        { "youtubeId": "OxpeoZhrkqc", "title": { "zh": "念對科系，職涯就穩了？", "en": "Does the right major mean a stable career?" } },
+        { "youtubeId": "rGtr3YvYwlE", "title": { "zh": "55 歲生日，他去吃巴菲特的牛排", "en": "For his 55th birthday, he had a Buffett-inspired steak lunch" } },
+        {
+          "youtubeId": "RZoYrfjgGXQ",
+          "title": { "zh": "How are you? I'm fine, thank you… 然後呢？", "en": "How are you? I'm fine, thank you… and then what?" },
+          "featured": true
+        },
+        { "youtubeId": "RKkQXtpYXkU", "title": { "zh": "如果只能給 16 歲的自己一句話…", "en": "If you could tell your 16-year-old self just one thing…" } }
+      ]
+    }
+  ]
+}

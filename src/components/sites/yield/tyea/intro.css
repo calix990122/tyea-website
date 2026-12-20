@@ -1,0 +1,54 @@
+/*
+ * The opening of the home page (tyea/OpeningIntro.tsx, motion/dom/intro.ts).
+ * <html data-intro>: "on" (set before the opening is drawn: by the boot
+ * script before the page paints, or by OpeningIntro on the way back to the
+ * page), "play" (the script is drawing), "land" (the logo on its way into
+ * the hero: the page's own animations start). Without the attribute nothing
+ * here shows. Global CSS on data attributes, so a plain HTML copy of the
+ * page can use it.
+ */
+
+[data-intro-overlay] {
+  display: none;
+}
+
+html[data-intro] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+html[data-intro] [data-intro-overlay] {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: block;
+  color: var(--color-espresso, #0a0a0a);
+}
+
+/* the screen itself, cleared by the script (--intro-bg, 1 to 0) */
+html[data-intro] [data-intro-overlay]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-cream, #f6f4f1);
+  opacity: var(--intro-bg, 1);
+}
+
+html[data-intro] [data-intro-overlay] svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* the page's load-in waits for the e to come down */
+html[data-intro="on"] main :where(*, *::before, *::after),
+html[data-intro="play"] main :where(*, *::before, *::after) {
+  animation-play-state: paused !important;
+}
+
+/* the hero's own logo takes over where the opening's lands, the moment it ends */
+html[data-intro] [data-intro-target] {
+  opacity: 0;
+}

@@ -1,0 +1,220 @@
+/*
+ * Pinned "How an episode is made" dial (home, lg and up).
+ * useScrollProgress writes --yb-dial (0 → 1) on the ring itself every frame
+ * (ProcessDialScene.tsx), and the ring's own transition on it smooths wheel
+ * jumps the way the reference's smooth scrolling does. Both the ring's
+ * rotation and its lit arc read it, so they never drift apart. It does not
+ * inherit: a custom property that inherits and changes in every frame
+ * restyles every element below it (the track's 220, and 60 ticks), which
+ * was half the scene's frame time.
+ * Under reduced motion this scene is not rendered at all.
+ */
+
+@property --yb-dial {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* The pinned scene's height (the track, 420svh, shown once React runs)
+   already in the page as it is first laid out, under the same conditions:
+   lg, motion allowed, and JavaScript on. A reload's scroll restore happens
+   before React runs; if the page then grew by two to three screens here, a
+   reload further down landed that far off. Until React runs the ruled list
+   shows at the top of the box (flow-root keeps its top margin inside, so the
+   box is exactly the track's height); without JavaScript (scripting: none)
+   nothing changes. */
+@media (scripting: enabled) and (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .scene {
+    display: flow-root;
+    min-height: 420svh;
+  }
+}
+
+.dial {
+  position: relative;
+  width: min(62svh, 36rem, 100%);
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+
+/* 120 ticks. The ring turns one full revolution clockwise over the scene.
+   Each tick lights up (espresso) as it passes the fixed indicator at
+   12 o'clock, so the lit arc grows clockwise from the indicator, like the
+   reference. The mask rotates with the ring: in the ring's own frame the lit
+   part is the last (progress × 360°), which the rotation carries to
+   0° → progress × 360° on screen. One full-size major tick every 72° marks
+   each of the five steps as it crosses the indicator. */
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color-espresso);
+  stroke: currentColor;
+  transform: rotate(calc(var(--yb-dial) * 360deg));
+  transition: --yb-dial 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-mask-image: conic-gradient(rgb(0 0 0 / 0.2) calc((1 - var(--yb-dial)) * 360deg), #000 0);
+  mask-image: conic-gradient(rgb(0 0 0 / 0.2) calc((1 - var(--yb-dial)) * 360deg), #000 0);
+}
+
+/* The screen's one terracotta graphic: the fixed index mark. */
+.pointer {
+  position: absolute;
+  top: -3%;
+  left: 50%;
+  width: 3px;
+  height: 10%;
+  translate: -50% 0;
+  border-radius: 1.5px;
+  background: var(--color-terracotta);
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.digits {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 27cqi;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.digitTrack {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--step, 0) * -1em));
+  transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.digitTrack > span {
+  display: block;
+  height: 1em;
+  padding-right: 0.06em;
+}
+
+/*
+ * Entrance (lg, JavaScript on, motion allowed): while the scene scrolls up
+ * into place, the dial grows in, its ring turns into position and the step
+ * names come in from the left one after another (--k: the step's index).
+ * Scroll-linked (CSS only, the reader drives it) and finished before the
+ * scene pins, so the pinned story always starts from the resting layout.
+ *
+ * The timeline is the track's own view timeline (--yb-process): the pinned
+ * scene clips with overflow: hidden, which makes it a scroll container, so a
+ * plain view() inside it would never move. The track is taller than the
+ * screen, so its "entry" range is exactly the approach: from its top at the
+ * bottom of the screen to its top at the top, where the scene pins.
+ *
+ * One property each: `scale` on the dial, `rotate` on the ring (its scroll
+ * turn above uses `transform`), `translate` and `opacity` on the names.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .track {
+      view-timeline: --yb-process block;
+    }
+
+    .dial {
+      animation: dial-in linear both;
+      animation-timeline: --yb-process;
+      animation-range: entry 22% entry 85%;
+    }
+
+    .ring {
+      animation: ring-in linear both;
+      animation-timeline: --yb-process;
+      animation-range: entry 22% entry 85%;
+    }
+
+    .enter {
+      animation: name-in linear both;
+      animation-timeline: --yb-process;
+      animation-range: entry calc(40% + var(--k, 0) * 4%) entry calc(74% + var(--k, 0) * 4%);
+    }
+  }
+}
+
+@keyframes dial-in {
+  from {
+    scale: 0.84;
+  }
+}
+
+@keyframes ring-in {
+  from {
+    rotate: -50deg;
+  }
+}
+
+@keyframes name-in {
+  from {
+    opacity: 0;
+    translate: -2.5rem 0;
+  }
+}
+
+/*
+ * Ruled list (phones, tablets, reduced motion, no JavaScript): each step's
+ * top rule draws in from the left as the step fades up (RevealObserver).
+ * The rule sits over the li's transparent 1px top border, so the layout is
+ * the same as a plain border. Without JavaScript or with reduced motion the
+ * step is never "pending", so the rule shows in full.
+ */
+.step {
+  position: relative;
+}
+
+.step::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: var(--color-line);
+  transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .step[data-reveal="pending"]::before {
+    transform: scaleX(0);
+  }
+
+  .step[data-reveal="in"]::before {
+    transition: transform 1.3s var(--ease-out-expo);
+    transition-delay: calc(var(--reveal-delay, 0ms) + 120ms);
+  }
+}
+
+/* Right column: one description visible at a time. */
+.panel {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 0.75rem;
+  transition:
+    opacity 0.35s ease,
+    translate 0.6s cubic-bezier(0.25, 1, 0.5, 1),
+    visibility 0s linear 0.35s;
+}
+
+.panel[data-active="true"] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity 0.6s ease 0.12s,
+    translate 0.8s cubic-bezier(0.25, 1, 0.5, 1) 0.12s,
+    visibility 0s;
+}

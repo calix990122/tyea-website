@@ -1,0 +1,278 @@
+/*
+ * "Why YIELD" (reference: the pinned scene with a thin circle, a
+ * centred statement whose words light up, and three labelled points).
+ *
+ * ScrollScene writes --progress (0 → 1) on .scene while you scroll through
+ * it. Every visual below is derived from that one number in CSS, so nothing
+ * re-renders while scrolling.
+ *
+ * The scene is only pinned (and only animates) when JavaScript runs
+ * (`scripting: enabled`), motion is allowed and the screen is tall enough to
+ * hold it. Everywhere else (reduced motion, JavaScript off, landscape phones)
+ * it is a normal section showing the finished state (--p: 1).
+ *
+ * Layout: from 48rem the statement sits inside a large ring with the point
+ * labels around it. On phones the ring scales down and sits above the
+ * statement, with the labels in a row between them.
+ *
+ * Per-element inputs (inline custom properties):
+ *   --t  word: when it starts to light     --f  wrapper: how long a word takes
+ *   --n  point/label: when it appears
+ */
+
+.scene {
+  --p: 1;
+  position: relative;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--section-y) var(--gutter);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-muted-cream);
+}
+
+.ringWrap {
+  --d: min(15rem, 64vw);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  row-gap: 1.75rem;
+  padding-top: 2rem;
+}
+
+.ring {
+  position: relative;
+  width: var(--d);
+  aspect-ratio: 1;
+}
+
+/* ---------- pinned (JavaScript on, motion allowed, the screen is tall enough) ---------- */
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (width < 48rem) and (height >= 36rem),
+  (scripting: enabled) and (prefers-reduced-motion: no-preference) and (width >= 48rem) and (height >= 43rem) {
+  .scene {
+    --p: var(--progress, 1);
+    height: 300svh;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: calc(var(--header-h) + 1.25rem) var(--gutter) clamp(1.25rem, 4svh, 2.5rem);
+    overflow: hidden;
+  }
+
+  .ringWrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-top: 1.25rem;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (width < 48rem) and (height >= 36rem) {
+  .ringWrap {
+    --d: max(5rem, min(15rem, 64vw, 100svh - var(--header-h) - 24rem));
+  }
+}
+
+/* ---------- large ring with the statement inside ---------- */
+
+@media (width >= 48rem) {
+  .ringWrap {
+    /* The side labels sit outside the ring, so the ring leaves room for them (~7.25rem each side). */
+    --d: min(44rem, (50vw - var(--gutter) - 7.25rem) / 0.44);
+    place-items: center;
+    row-gap: 0;
+    padding-block: 2.75rem 0.5rem;
+  }
+
+  .ring,
+  .statement {
+    grid-area: 1 / 1;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (width >= 48rem) and (height >= 43rem) {
+  .ringWrap {
+    --d: min(44rem, (50vw - var(--gutter) - 7.25rem) / 0.44, 100svh - var(--header-h) - 12rem);
+  }
+}
+
+/*
+ * The circle: three 94° arcs centred on the three points (12, 4 and 8
+ * o'clock), with gaps between them like the reference. Each arc is a 1px
+ * ring masked by a conic gradient that opens outwards from its point.
+ */
+.arc {
+  --draw: clamp(0, (var(--p) - var(--s)) / 0.24, 1);
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-cream);
+  border-radius: 50%;
+  opacity: 0.34;
+  -webkit-mask: conic-gradient(
+    from calc(var(--c) - 47deg * var(--draw)),
+    currentColor calc(94deg * var(--draw)),
+    transparent 0
+  );
+  mask: conic-gradient(
+    from calc(var(--c) - 47deg * var(--draw)),
+    currentColor calc(94deg * var(--draw)),
+    transparent 0
+  );
+  pointer-events: none;
+}
+
+.arc0 {
+  --c: 0deg;
+  --s: 0;
+}
+
+.arc1 {
+  --c: 120deg;
+  --s: 0.05;
+}
+
+.arc2 {
+  --c: 240deg;
+  --s: 0.1;
+}
+
+/* The three points sit just inside the circle (reference: ~5% in). */
+.dot {
+  --on: clamp(0, (var(--p) - var(--n)) / 0.035, 1);
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-cream);
+  translate: -50% -50%;
+  scale: calc(0.2 + 0.8 * var(--on));
+  opacity: var(--on);
+}
+
+.dot0 {
+  left: 50%;
+  top: 6%;
+}
+
+.dot1 {
+  left: 88.1%;
+  top: 72%;
+}
+
+.dot2 {
+  left: 11.9%;
+  top: 72%;
+}
+
+/* Labels outside the circle, from 48rem (phones get the row instead). */
+.lbl {
+  --on: clamp(0, (var(--p) - var(--n)) / 0.04, 1);
+  position: absolute;
+  display: none;
+  align-items: baseline;
+  gap: 0.625rem;
+  margin: 0;
+  white-space: nowrap;
+  color: var(--color-cream);
+  opacity: var(--on);
+}
+
+.lbl0 {
+  left: 50%;
+  bottom: calc(100% + 1.25rem);
+  translate: -50% calc((1 - var(--on)) * 0.5rem);
+}
+
+.lbl1 {
+  left: calc(94% + 1.5rem);
+  top: calc(72% + 0.75rem);
+  translate: calc((1 - var(--on)) * -0.5rem) 0;
+}
+
+.lbl2 {
+  right: calc(94% + 1.5rem);
+  top: calc(72% + 0.75rem);
+  translate: calc((1 - var(--on)) * 0.5rem) 0;
+}
+
+.num {
+  color: var(--color-muted-cream);
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1.25rem, 6vw, 2.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-cream);
+}
+
+.row > li {
+  --on: clamp(0, (var(--p) - var(--n)) / 0.04, 1);
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  opacity: calc(0.75 + 0.25 * var(--on));
+}
+
+@media (width >= 48rem) {
+  .lbl {
+    display: flex;
+  }
+
+  .row {
+    display: none;
+  }
+}
+
+/* The statement: at least 20px on phones; inside the ring it scales with the ring. */
+.statement {
+  position: relative;
+  width: min(100%, 24rem);
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.25rem, 5.4vw, 1.5rem);
+  font-weight: 400;
+  line-height: 1.32;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+@media (width >= 48rem) {
+  .statement {
+    width: calc(var(--d) * 0.8);
+    font-size: clamp(1.25rem, var(--d) * 0.043, 1.875rem);
+  }
+}
+
+:lang(zh-Hant-TW) .statement {
+  line-height: 1.62;
+  letter-spacing: 0.02em;
+}
+
+/* A 繁中 word made of several lighting units: lines break between words, never inside one. */
+.word {
+  white-space: nowrap;
+}
+
+.w {
+  --lit: clamp(0, (var(--p) - var(--t)) / var(--f), 1);
+  color: color-mix(in srgb, var(--color-cream) calc(var(--lit) * 100%), var(--color-muted-cream));
+}
+
+/* The three keywords get a hairline underline that draws as they light. */
+.kw {
+  padding-bottom: 0.06em;
+  background: linear-gradient(currentColor, currentColor) 0 100% / calc(var(--lit) * 100%) 1px no-repeat;
+}

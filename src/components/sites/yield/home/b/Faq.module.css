@@ -1,0 +1,30 @@
+/*
+ * Home FAQ: when the block around the tabs scrolls in (RevealObserver marks
+ * it "in"), its rows rise one after another (--i: the row's index).
+ *
+ * Keyed to that block's state, not to a data-reveal on each list: Tabs
+ * swaps its server-rendered panels for new ones once JavaScript runs, and
+ * the observer only knows the elements it found when the page loaded.
+ * Without JavaScript or under reduced motion the block is never "pending",
+ * so the rows simply show.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .faq[data-reveal="pending"] .row {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+
+  .faq[data-reveal="in"] .row {
+    transition:
+      opacity 0.8s var(--ease-out-quart),
+      translate 1.1s var(--ease-out-expo);
+    transition-delay: calc(var(--reveal-delay, 0ms) + 160ms + var(--i, 0) * 60ms);
+  }
+
+  /* Keyboard focus never waits for a row to arrive. */
+  .faq:focus-within .row {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}

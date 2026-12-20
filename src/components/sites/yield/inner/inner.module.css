@@ -1,0 +1,747 @@
+/*
+ * Motion and a few layouts shared by the inner pages (About, For Guests,
+ * For Schools & Teachers, Contact). Reference: novapharm.com.au inner pages
+ * (masked headline lines that rise on load, statements whose words light
+ * up as you read, stacked sticky cards, a pinned timeline).
+ *
+ * Rules:
+ * - Every animation lives inside (prefers-reduced-motion: no-preference),
+ *   so reduced motion shows the finished state.
+ * - Scroll-linked values come from small client leaves that write one
+ *   custom property (--p, --lit, --under, --progress). Without JavaScript
+ *   the fallbacks below show the finished state.
+ * - Colours are the brand tokens only (with hex fallbacks, because Tailwind
+ *   only emits the theme variables that utilities use).
+ */
+
+/* ---------- headline lines rising out of a mask (load-in) ---------- */
+
+.mask {
+  display: block;
+  overflow: hidden;
+  /* room for descenders and overshoot so the mask never clips a glyph */
+  padding-block: 0.06em 0.1em;
+  margin-block: -0.06em -0.1em;
+}
+
+.rise {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 1.25s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 110ms);
+  }
+
+  .fadeUp {
+    animation: fade-up 1.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: var(--d, 300ms);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+}
+
+/* transform only: text at opacity 0 does not count as painted, which held
+   back Largest Contentful Paint on the inner-page heroes. --fade-y: the
+   distance (the Contact tiles come from further, like the reference's cards) */
+@keyframes fade-up {
+  from {
+    transform: translate3d(0, var(--fade-y, 1.25rem), 0);
+  }
+}
+
+/* ---------- hero: lifts and dims as it leaves the screen (scroll-linked) ---------- */
+
+/*
+ * The hero content carries the foundation's .fx-hero-out (src/app/motion.css)
+ * plus one of these. Instead of the element's own exit, it follows the whole
+ * hero (.heroScene, a named view timeline), and only once a quarter of the
+ * hero has left the top of the screen (reference: the H1 moves up and fades
+ * from "30% top"). CSS only; reduced motion and browsers without
+ * scroll-driven animations keep the hero still. Never on an element with its
+ * own animation (FadeUp, RiseTitle's lines): the two would replace each other.
+ */
+.heroOut {
+  /* gentler than the default, so the text stays readable while it is on screen */
+  --hero-out: -14%;
+  --hero-out-opacity: 0.3;
+}
+
+.heroLift {
+  /* lifts and never dims: Contact's column with the h1 rises a little faster
+     than the tiles beside it (a parallax between the two); For Guests' asks
+     and card pass over the dial, which must not show through a dimmed card */
+  --hero-out: -10%;
+  --hero-out-opacity: 1;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .heroScene {
+      view-timeline: --inner-hero block;
+    }
+
+    /* two plain selectors, not :is(), so the browser only tries them on
+       elements with these classes */
+    .heroScene .heroOut,
+    .heroScene .heroLift {
+      animation-timeline: --inner-hero;
+      animation-range: exit 25% exit 100%;
+    }
+
+    /* Tabbing back up to a link in the hero shows it whole, never half dimmed. */
+    .heroScene .heroOut:focus-within,
+    .heroScene .heroLift:focus-within {
+      animation: none;
+    }
+
+    /* For Guests: as the hero leaves, the dial turns back a little, like a
+       bezel (its label stays upright: it is HTML outside the drawing). From
+       lg, where the dial sits behind the text, it also lags behind the page;
+       on phones it is in the flow above the asks and would run into them. */
+    @media (min-width: 64rem) {
+      .heroScene .dialLag {
+        /* moved by the scroll: never a reload's scroll anchor (motion.css, section 3) */
+        overflow-anchor: none;
+        animation: dial-lag linear both;
+        animation-timeline: --inner-hero;
+        animation-range: exit 0% exit 100%;
+      }
+    }
+
+    .heroScene .dialTurn {
+      overflow-anchor: none;
+      transform-origin: 50% 50%;
+      animation: dial-turn linear both;
+      animation-timeline: --inner-hero;
+      animation-range: exit 0% exit 100%;
+    }
+
+    /* Below lg the dial sits in the flow under the headline and the hero is
+       taller than the screen, so the hero's exit only begins once the dial
+       has nearly left. There the dial turns on its own pass through the
+       screen instead: from the moment it comes up from the bottom edge until
+       it has gone over the top. */
+    @media (max-width: 63.99rem) {
+      .dial {
+        view-timeline: --dial block;
+      }
+
+      .heroScene .dialTurn {
+        animation-timeline: --dial;
+        animation-range: cover 0% cover 100%;
+      }
+    }
+  }
+}
+
+@keyframes dial-lag {
+  to {
+    translate: 0 16%;
+  }
+}
+
+@keyframes dial-turn {
+  to {
+    rotate: -40deg;
+  }
+}
+
+/* ---------- words that light up as the statement is read ---------- */
+
+.lit {
+  /* floor for a word that is not lit yet: espresso at 70% is 4.5:1 or more
+     on cream, paper and sand, cream at 70% is more on espresso */
+  --lit-min: 0.7;
+}
+
+.litLarge {
+  /* text of 24px and up (WCAG large text) needs 3:1: 55% gives 3.2:1 or more */
+  --lit-min: 0.55;
+}
+
+.word {
+  /* --lit (0 → 1) is written by LitText; unset = everything lit. A word
+     never breaks inside ("13–20" stays whole); the space after it sits
+     outside the span, so lines still break between words. */
+  white-space: nowrap;
+  opacity: clamp(var(--lit-min, 0.7), calc((var(--lit, 1) * (var(--n, 1) + 6) - var(--i, 0)) / 6), 1);
+}
+
+/* ---------- a rule that draws itself when revealed ---------- */
+
+.rule[data-reveal="pending"] {
+  opacity: 1;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.rule[data-reveal="in"] {
+  transform: scaleX(1);
+  transform-origin: 0 50%;
+  transition: transform 1.4s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1));
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* ---------- About hero: the yield curve ---------- */
+
+.heroArt {
+  /* --p (0 → 1) is written by ScrollVar as the hero scrolls away: the
+     drawing (which sits between the eyebrow and the h1, never under the
+     text) drifts up, away from the headline, and fades */
+  transform: translate3d(0, calc(var(--p, 0) * -8%), 0);
+  opacity: calc(1 - var(--p, 0) * 0.75);
+  will-change: transform, opacity;
+  /* moved by the scroll: never a reload's scroll anchor (motion.css, section 3) */
+  overflow-anchor: none;
+}
+
+.curveLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.curve {
+  fill: none;
+  stroke: var(--color-cream, #fefbea);
+  stroke-opacity: 0.6;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.grid {
+  stroke: var(--color-cream, #fefbea);
+  stroke-opacity: 0.1;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The points are HTML, placed in % of the drawing, so they stay round
+   however far the (preserveAspectRatio="none") drawing stretches. */
+.curveDot,
+.curveEnd {
+  position: absolute;
+  border-radius: 999px;
+  translate: -50% -50%;
+}
+
+.curveDot {
+  width: 9px;
+  height: 9px;
+  background: var(--color-cream, #fefbea);
+  opacity: 0.7;
+}
+
+.curveEnd {
+  width: 18px;
+  height: 18px;
+  background: var(--color-terracotta, #e2725b);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the curve is revealed left to right: the layer slides in from the left
+     while the drawing inside slides the other way just as far, so the
+     curve stands still and only the edge moves. Two transforms, run by the
+     compositor, so it stays smooth while the page is still loading (a
+     clip-path or a stroke dash would be redrawn on the main thread, and
+     dashes on a non-scaling stroke are measured in screen pixels). */
+  .curveLayer,
+  .curveLayer > svg {
+    animation: wipe-in 2.6s cubic-bezier(0.65, 0, 0.35, 1) 0.35s backwards;
+  }
+
+  .curveLayer > svg {
+    animation-name: wipe-in-inner;
+  }
+
+  .grid {
+    animation: fade-in 1.6s ease-out backwards;
+  }
+
+  .curveDot,
+  .curveEnd {
+    animation: pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: var(--d, 1.8s);
+  }
+}
+
+@keyframes wipe-in {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes wipe-in-inner {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+/* ---------- For Guests hero: the "one hour" dial ---------- */
+
+.dial {
+  color: var(--color-espresso, #3b2a20);
+}
+
+.dialTick {
+  stroke: currentColor;
+  stroke-opacity: 0.28;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.dialTickMajor {
+  stroke: currentColor;
+  stroke-opacity: 0.7;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.dialArc {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: butt;
+  vector-effect: non-scaling-stroke;
+}
+
+.dialArcThin {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.55;
+  stroke-width: 3;
+  stroke-dasharray: 2 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.dialBold {
+  stroke-width: 7;
+}
+
+.dialRing {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.14;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.dialDot {
+  fill: currentColor;
+}
+
+.dialDotHollow {
+  fill: var(--color-sand, #f3eedb);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.dialPin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialTicks {
+    animation: spin-in 2.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    transform-origin: 50% 50%;
+    transform-box: view-box;
+  }
+
+  .dialArc {
+    stroke-dasharray: 1;
+    animation: draw 1.8s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+    animation-delay: var(--d, 0.4s);
+  }
+
+  .dialArcThin {
+    animation: fade-in 0.8s ease-out backwards;
+    animation-delay: var(--d, 1.6s);
+  }
+
+  .dialDot,
+  .dialDotHollow {
+    animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: var(--d, 1.6s);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .dialPin {
+    animation: fade-in 0.9s ease-out backwards;
+    animation-delay: var(--d, 1.8s);
+  }
+}
+
+@keyframes spin-in {
+  from {
+    opacity: 0;
+    transform: rotate(-24deg);
+  }
+}
+
+/* ---------- For Schools hero: rows of real chapter questions drifting ---------- */
+
+.driftRow {
+  /* --p (0 → 1) is written by ScrollVar; --dir is 1 or -1 per row */
+  transform: translate3d(calc(var(--x, 0%) + var(--dir, 1) * var(--p, 0) * 14%), 0, 0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .driftRow {
+    transition: transform 0.25s linear;
+  }
+
+  /* On load the rows glide in, one after another (--r: the row), in the
+     direction they then drift on scroll. `translate` only, so the scroll
+     drift above (`transform`) keeps working, and nothing fades: the rows
+     sit behind the hero headline. */
+  .driftIn {
+    animation: drift-in 1.6s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+    animation-delay: calc(120ms + var(--r, 0) * 140ms);
+  }
+}
+
+@keyframes drift-in {
+  from {
+    translate: calc(var(--dir, 1) * -16vw) 0;
+  }
+}
+
+/* ---------- For Guests: stacked sticky cards ---------- */
+
+/* Same condition as STACKED in StackedCards.tsx, plus motion allowed. The
+   height floor (42rem) keeps the tallest card shorter than the room under
+   the header, so no part of a stuck card is ever out of reach. Elsewhere
+   the cards are a plain list (the page sets its own gap). */
+@media (min-width: 64rem) and (min-height: 42rem) and (prefers-reduced-motion: no-preference) {
+  .stack {
+    gap: 14svh;
+  }
+
+  .stackItem {
+    position: sticky;
+    top: calc(var(--header-h, 4.5rem) + 1rem + var(--k, 0) * 0.875rem);
+  }
+
+  /* Without JavaScript nothing moves keyboard focus out from under a later
+     card, so while focus is inside the list the cards are a plain list.
+     StackedCards sets data-enhanced once it handles focus itself. */
+  .stack:not([data-enhanced]):has(:focus-visible) .stackItem {
+    position: static;
+  }
+}
+
+.stackInner {
+  /* --under (0 → 1): how far the next card has slid over this one (StackedCards) */
+  transform: scale(calc(1 - var(--under, 0) * 0.045));
+  transform-origin: 50% 0;
+}
+
+/* ---------- About: pinned timeline ---------- */
+
+/* The pinned timeline's height (StoryTimeline's lg:h-[…] once React runs)
+   already in the page as it is first laid out, under the same conditions:
+   lg, a screen at least 42rem tall, motion allowed, and JavaScript on. A
+   reload's scroll restore happens before React runs; if the page then grew
+   by one to three screens here, a reload further down landed that far off.
+   Until React runs the list shows at the top of the tall box; without
+   JavaScript (scripting: none) nothing changes. */
+@media (scripting: enabled) and (min-width: 64rem) and (min-height: 42rem) and (prefers-reduced-motion: no-preference) {
+  .tlTrack {
+    height: calc(var(--n) * 62svh + 100svh);
+  }
+}
+
+.tlFill {
+  transform: scaleX(min(1, calc(var(--progress, 1) * var(--n, 2) / (var(--n, 2) - 1))));
+  transform-origin: 0 50%;
+}
+
+.tlItem {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 1.5rem, 0);
+  transition:
+    opacity 0.6s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)),
+    transform 0.9s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)),
+    visibility 0s linear 0.6s;
+}
+
+.tlItem[data-active="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.7s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)) 0.15s,
+    transform 0.9s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)) 0.15s,
+    visibility 0s linear 0s;
+}
+
+.tlCounter {
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.tlCounterTrack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  transform: translate3d(0, calc(var(--step, 0) * -1em), 0);
+  transition: transform 0.9s var(--ease-roll, cubic-bezier(0.7, 0, 0.3, 1));
+}
+
+.tlCounterTrack > span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.tlDot {
+  transition:
+    background-color 0.4s ease,
+    transform 0.5s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.tlDot[data-done="true"] {
+  background-color: var(--color-espresso, #3b2a20);
+  transform: scale(1.35);
+}
+
+/* ---------- lists that come in from the side ---------- */
+
+/* With data-reveal-fx="stagger" (src/app/motion.css): the children arrive one
+   after another from the side instead of from below (reference: list items
+   come in from the side, 2.5rem). */
+.fromLeft {
+  --stagger-x: -2.5rem;
+  --stagger-y: 0px;
+}
+
+.fromRight {
+  --stagger-x: 2.5rem;
+  --stagger-y: 0px;
+}
+
+/* Schools' zigzag: from the left on phones, where every block starts at the
+   left, and from the right from md, where this block sits on the right */
+.fromEnd {
+  --stagger-x: -2.5rem;
+  --stagger-y: 0px;
+}
+
+@media (min-width: 48rem) {
+  .fromEnd {
+    --stagger-x: 2.5rem;
+  }
+}
+
+/* ---------- link rows: a tint wipes in, the arrow moves ---------- */
+
+/*
+ * A row that is a link (Schools: chapter rows, episodes by topic). On hover a
+ * tint wipes in from the left under the row (--tint), the ↗ arrow (.arrowOut)
+ * moves up and out and the row's text (.nudge) moves on a little; a → arrow
+ * keeps the shared .y-arrow nudge. Keyboard focus shows the same, and the
+ * tint fills the focus ring, so ring and tint read as one box. The tint
+ * reaches a little past the row so text never sits on its edge.
+ */
+.tintRow {
+  position: relative;
+  isolation: isolate;
+}
+
+.tintRow::before {
+  content: "";
+  position: absolute;
+  inset: 0 -0.5rem;
+  z-index: -1;
+  border-radius: 3px;
+  background: var(--tint, var(--color-sand, #f3eedb));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.tintRow:focus-visible::before {
+  inset: -3px;
+  border-radius: 5px;
+  transform: none;
+}
+
+.tintRow:focus-visible .arrowOut {
+  transform: translate3d(3px, -3px, 0);
+}
+
+/* on sand (the Schools chapter rows) */
+.tintCream {
+  --tint: rgb(254 251 234 / 0.75);
+}
+
+@media (hover: hover) {
+  .tintRow:hover::before {
+    transform: none;
+  }
+
+  .tintRow:hover .arrowOut {
+    transform: translate3d(3px, -3px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tintRow::before {
+    transition: transform 0.6s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+
+  .arrowOut {
+    transition: transform 0.6s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+
+  /* the row's text moves on a little, under the pointer (reference: name
+     nudge); pure decoration, so reduced motion keeps the text still and the
+     tint alone shows the row */
+  .nudge {
+    transition: translate 0.6s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+
+  @media (hover: hover) {
+    .tintRow:hover .nudge {
+      translate: 0.375rem 0;
+    }
+  }
+
+  .tintRow:focus-visible .nudge {
+    translate: 0.375rem 0;
+  }
+}
+
+/* ---------- Schools: chapter rows come in after their tabs ---------- */
+
+/*
+ * Keyed to the column around the tabs ([data-reveal] on .chapters), not to a
+ * data-reveal on each row: Tabs swaps its server-rendered panels for new ones
+ * once JavaScript runs, and RevealObserver only knows the elements it found
+ * on load. When the column arrives, its rows slide in from the right, one
+ * after another (--i: the row). Without JavaScript or with reduced motion
+ * the column is never "pending", so the rows simply show.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .chapters[data-reveal="pending"] .chRow {
+    opacity: 0;
+    translate: 2.5rem 0;
+  }
+
+  .chapters[data-reveal="in"] .chRow {
+    transition:
+      opacity 0.8s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)),
+      translate 1.1s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+    transition-delay: calc(var(--reveal-delay, 0ms) + 220ms + min(var(--i, 0), 11) * 45ms);
+  }
+
+  /* Keyboard focus never waits for a row to arrive. */
+  .chapters:focus-within .chRow {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+
+/* ---------- cursor light (data-spotlight) on each surface ---------- */
+
+/* --spot: the light under the pointer, a little lighter than the surface */
+.spotDark {
+  --spot: rgb(254 251 234 / 0.08);
+}
+
+.spotAccent {
+  --spot: rgb(255 253 245 / 0.2);
+}
+
+.spotPaper {
+  --spot: rgb(243 238 219 / 0.95);
+}
+
+/* paper surfaces are framed by a 1px inset ring, which the light (drawn
+   above the background) would cover: it stays inside the frame */
+.spotPaper::before {
+  inset: 1px;
+}
+
+.spotSand {
+  --spot: rgb(255 253 245 / 0.8);
+}
+
+/* ---------- accordion "+": a quarter turn under the pointer ---------- */
+
+/* The box (AccordionItem) turns a quarter turn on hover, and while its
+   question has keyboard focus; the "+" inside keeps its own turn to "×"
+   (globals.css), so the two add up. */
+@media (prefers-reduced-motion: no-preference) {
+  .plusBox {
+    transition:
+      background-color 0.5s,
+      color 0.5s,
+      border-color 0.5s,
+      rotate 0.6s var(--ease-roll, cubic-bezier(0.7, 0, 0.3, 1));
+  }
+
+  @media (hover: hover) {
+    .plusItem:hover .plusBox {
+      rotate: 90deg;
+    }
+  }
+
+  .plusItem:has(> summary:focus-visible) .plusBox {
+    rotate: 90deg;
+  }
+}
+
+/* ---------- Contact: a tile's two entrances never meet ---------- */
+
+/*
+ * A Contact tile comes up on load (.fadeUp on the tile), and its wrapper
+ * ([data-reveal]) reveals it as it scrolls in when it starts below the first
+ * screen (phones); by then the tile's own rise has long finished. Under the
+ * page transition's sheet, though, the wrapper is held back and both would
+ * start as the sheet lifts, one on top of the other: there the wrapper's
+ * reveal plays alone. Its tile is invisible at that moment, so it settles
+ * unseen.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .tileIn[data-reveal="in"] > .fadeUp {
+    animation: none;
+  }
+}

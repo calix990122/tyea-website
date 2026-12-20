@@ -1,0 +1,68 @@
+/*
+ * At-a-glance facts (reference: the 2-column grid of big numbers with small
+ * labels and hairlines). Each fact's hairline draws from the left as the
+ * fact fades up; the tall Short cover opens from a rounded inset (the
+ * foundation's data-reveal-fx="clip") while the picture inside settles
+ * from a zoom (.zoom below: transform on the wrapper, so the img keeps its
+ * own scale for the hover zoom).
+ * Driven by the global RevealObserver ([data-reveal] → "pending" → "in");
+ * with reduced motion or without JavaScript the end state shows.
+ */
+
+.stat {
+  position: relative;
+}
+
+.stat::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--color-line);
+  transform-origin: 0 50%;
+}
+
+.stat[data-reveal="pending"]::before {
+  transform: scaleX(0);
+}
+
+.stat[data-reveal="in"]::before {
+  transition: transform 1.3s var(--ease-out-quart);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 120ms);
+}
+
+/* The one terracotta mark on this screen: a short bar on one fact's rule. */
+.accent {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 2.75rem;
+  height: 3px;
+  background: var(--color-terracotta);
+  transform-origin: 0 50%;
+}
+
+.stat[data-reveal="pending"] .accent {
+  transform: scaleX(0);
+}
+
+.stat[data-reveal="in"] .accent {
+  transition: transform 0.9s var(--ease-out-quart);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 700ms);
+}
+
+.zoom {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel[data-reveal="pending"] .zoom {
+    transform: scale(1.16);
+  }
+
+  .panel[data-reveal="in"] .zoom {
+    transition: transform 1.9s var(--ease-out-expo);
+  }
+}

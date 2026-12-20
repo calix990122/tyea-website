@@ -1,0 +1,36 @@
+{
+  "$comment": "Site-wide settings. Edit values here; nothing else needs to change. \"url\" is the fallback site address: on Vercel the real address is used automatically, and on other hosts a SITE_URL build setting overrides it (README, Deploy). \"name\" is the organisation's short name (page titles end with it); \"seriesLockup\" ends the titles of YIELD's pages. \"founder\": \"name\" is the legal name search engines get, \"display\" is how each language version writes it. \"contactEmail\" is the address every \"email us\" link and label uses; for now it is the founder's own inbox, to be swapped for a TYEA address later (never a school one). Set it to null and they all offer an Instagram message to @yield_tyea instead (README, Contact email). \"handle\" and \"links\" are YIELD's accounts; 8.bit.money has its own entry. Values listed under \"Still to fill in\" in README.md are still waiting for a decision.",
+  "url": "https://tyea.vercel.app",
+  "name": "TYEA",
+  "seriesName": "YIELD",
+  "seriesLockup": "YIELD by TYEA",
+  "org": {
+    "shortName": "TYEA",
+    "name": "Taiwan Youth Economics Academy"
+  },
+  "founder": {
+    "name": "Cheng-Hsi Lu",
+    "alternateName": ["Calix Lu", "呂乘曦"],
+    "display": { "en": "Cheng-Hsi (Calix) Lu", "zh": "呂乘曦" }
+  },
+  "handle": "@yield_tyea",
+  "contactEmail": "chenghsilu@gmail.com",
+  "googleFormUrl": null,
+  "links": {
+    "youtube": "https://www.youtube.com/@yield_tyea",
+    "youtubeShorts": "https://www.youtube.com/@yield_tyea/shorts",
+    "instagram": "https://www.instagram.com/yield_tyea/",
+    "tiktok": "https://www.tiktok.com/@yield_tyea",
+    "threads": "https://www.threads.com/@yield_tyea",
+    "linkedin": null
+  },
+  "eightBitMoney": {
+    "name": "8.bit.money",
+    "handle": "@8.bit.mone_tyea",
+    "url": "https://www.instagram.com/8.bit.mone_tyea/"
+  },
+  "analytics": {
+    "provider": null,
+    "domain": null
+  }
+}

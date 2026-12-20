@@ -1,0 +1,378 @@
+/*
+ * Motion for the TYEA home sections (tyea/*), on top of the shared
+ * vocabulary in src/app/motion.css (data-reveal variants, fx-* classes,
+ * cursor effects). Rules: docs/research/yield/MOTION.md.
+ *
+ * - Nothing here hides anything without JavaScript: the statement's words
+ *   only dim under (scripting: enabled), and every reveal is RevealObserver's.
+ * - Every animation and transition sits inside
+ *   (prefers-reduced-motion: no-preference), so reduced motion shows the
+ *   finished state.
+ * - Brand tokens carry hex fallbacks: Tailwind only emits the theme
+ *   variables its own CSS uses.
+ */
+
+/* ---------- hero: lifts and dims as it leaves the screen (.fx-hero-out) ---------- */
+
+.heroOut {
+  /* gentler than the default, so the text stays readable while it is on screen */
+  --hero-out: -14%;
+  --hero-out-opacity: 0.3;
+  /* Starts once a quarter of the hero has left the top of the screen
+     (reference: from "30% top"), not as soon as it starts to leave. */
+  --hero-out-range: exit 25% exit 100%;
+}
+
+/* Tabbing back up to the hero buttons shows the hero whole, never half dimmed. */
+.heroOut:focus-within {
+  animation: none;
+}
+
+/* ---------- the two series cards ---------- */
+
+.card {
+  /* hover zoom of the picture (.fx-zoom), as on the reference's cards */
+  --zoom: 1.05;
+}
+
+/* The spotlight (data-spotlight): a paper-white glow on sand, a faint cream one on 8.bit.money's navy. */
+.sand {
+  --spot: rgb(255 253 245 / 0.8);
+}
+
+.navy {
+  --spot: rgb(254 251 234 / 0.07);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The hover zoom's keyboard twin: the picture zooms while a link in its card has focus. */
+  .card:has(:focus-visible) .zoom {
+    scale: var(--zoom);
+  }
+}
+
+/* The panel at the top of each card: the series' logo as a square tile. */
+.field {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  /* the panel's own size, for the ground's drawing (cqw, cqh) */
+  container-type: size;
+}
+
+/* Behind the tile: a few seconds of the series' film, cropped to the panel
+   and dimmed so the tile stays the picture. ui/video.css fades it in while
+   it plays (to --video-on) and keeps it from taking clicks. */
+.preview {
+  position: absolute;
+  inset: 0;
+}
+
+/* YIELD's film is cream like the glow: multiplied, only its drawing shows. */
+.previewSand {
+  --video-on: 0.42;
+  mix-blend-mode: multiply;
+}
+
+.previewPx {
+  --video-on: 0.5;
+}
+
+/* The panel's ground (.fieldSand or .fieldPx), a far layer: with a mouse it
+   glides at 90% of the page (data-speed="0.9", motion/dom/depth.ts). It
+   reaches past the panel by --art-room above and below, which the panel's
+   overflow: clip hides: a tenth of half a screen, the most it can drift from
+   its place while an edge of the panel is in view, so no edge ever opens. Its
+   drawing is laid out on the panel's own box, so at rest it is exactly what
+   it was; the extra room only continues it. */
+.art {
+  --art-room: round(5vh, 1px);
+  position: absolute;
+  inset: calc(var(--art-room) * -1) 0;
+}
+
+/* YIELD: the cream of its logo, glowing out into the card's sand (the
+   ellipse is sized on the panel, not on the taller box). */
+.fieldSand {
+  background: radial-gradient(
+    62cqw 88cqh at 50% 50%,
+    var(--color-cream, #fefbea) 30%,
+    var(--color-sand, #f3eedb) 100%
+  );
+}
+
+/* 8.bit.money: the night sky of its videos with a few pixel stars, two tiles
+   of different sizes so the pattern doesn't show. Still: a loop here would
+   need its own pause button. */
+.fieldPx {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' shape-rendering='crispEdges'%3E%3Cg fill='%23FFF1E8'%3E%3Crect x='14' y='22' width='4' height='4'/%3E%3Crect x='92' y='86' width='4' height='4'/%3E%3Crect x='58' y='108' width='4' height='4'/%3E%3C/g%3E%3Cg fill='%2383769C'%3E%3Crect x='44' y='8' width='4' height='4'/%3E%3Crect x='104' y='40' width='4' height='4'/%3E%3Crect x='6' y='74' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E")
+      0 var(--art-room, 0px) / 120px 120px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='173' height='173' shape-rendering='crispEdges'%3E%3Cg fill='%23FFF1E8'%3E%3Crect x='84' y='76' width='4' height='16'/%3E%3Crect x='78' y='82' width='16' height='4'/%3E%3C/g%3E%3Cg fill='%2383769C'%3E%3Crect x='24' y='140' width='4' height='4'/%3E%3Crect x='150' y='18' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E")
+      37px calc(61px + var(--art-room, 0px)) / 173px 173px,
+    linear-gradient(
+      var(--color-px-navy, #1d2b53) var(--art-room, 0px),
+      var(--color-px-night, #0c1026) calc(100% - var(--art-room, 0px))
+    );
+}
+
+/* The tile: square, about 64% of the panel's height. It drifts a little
+   against the scroll (.fx-drift); the panel's frames clip with overflow: clip.
+   8.bit.money's avatar is pixel art on a 36 x 36 grid inside a 4 px frame, so
+   its picture is rounded to a whole number of device pixels per art pixel
+   (36 px steps; 18 px on 2x screens, 12 px on 3x), or its columns come out
+   uneven. Both series' tiles take the same size. A browser without round()
+   keeps the plain 64%. */
+.drift {
+  --drift: 0.9rem;
+  /* Above the film behind it. */
+  position: relative;
+  display: block;
+  height: 64%;
+  height: calc(max(36px, round(nearest, 64% - 8px, 36px)) + 8px);
+  aspect-ratio: 1;
+  /* A grid item's automatic minimum is its content's: the 1080 px pixel art
+     would otherwise outgrow the 64%. */
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (resolution: 2dppx) {
+  .drift {
+    height: calc(max(18px, round(nearest, 64% - 8px, 18px)) + 8px);
+  }
+}
+
+@media (resolution: 3dppx) {
+  .drift {
+    height: calc(max(12px, round(nearest, 64% - 8px, 12px)) + 8px);
+  }
+}
+
+.tileIn,
+.tile {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tile {
+  overflow: clip;
+}
+
+.tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* YIELD: a rounded tile with a soft shadow, like the site's own cards. */
+.tileSand {
+  border-radius: 14%;
+  background: var(--color-cream, #fefbea);
+  box-shadow:
+    0 0 0 1px rgb(59 42 32 / 0.1),
+    0 26px 48px -30px rgb(59 42 32 / 0.55);
+}
+
+/* 8.bit.money: a hard black frame and shadow, like its video covers. */
+.tilePx {
+  border: 4px solid #000;
+  box-shadow: 8px 8px 0 #000;
+}
+
+.tilePx img {
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tileSand {
+    transition:
+      translate 0.7s var(--ease-out-expo),
+      box-shadow 0.7s var(--ease-out-expo);
+  }
+
+  .tilePx {
+    transition:
+      translate 0.2s steps(2, end),
+      box-shadow 0.2s steps(2, end);
+  }
+
+  /* Entrance: as the panel opens (data-reveal-fx="clip"), the tile rises into
+     it; 8.bit.money's in steps, like its pixel art. Without JavaScript the
+     panel never goes "pending", so the tile is simply there. */
+  [data-reveal="pending"] .tileIn {
+    opacity: 0;
+    transform: translate3d(0, 22%, 0) scale(0.84);
+  }
+
+  [data-reveal="in"] .tileIn {
+    animation: tile-in 1.4s var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--reveal-delay, 0ms) + 240ms);
+  }
+
+  [data-reveal="in"] .tileInPx {
+    animation-name: tile-in-px;
+    animation-duration: 0.66s;
+    animation-timing-function: steps(5, end);
+  }
+
+  /* Hover and its keyboard twin (focus inside the card): the tile lifts. */
+  .card:has(:focus-visible) .tileSand {
+    translate: 0 -6px;
+    box-shadow:
+      0 0 0 1px rgb(59 42 32 / 0.1),
+      0 36px 60px -30px rgb(59 42 32 / 0.6);
+  }
+
+  .card:has(:focus-visible) .tilePx {
+    translate: -4px -4px;
+    box-shadow: 12px 12px 0 #000;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover .tileSand {
+    translate: 0 -6px;
+    box-shadow:
+      0 0 0 1px rgb(59 42 32 / 0.1),
+      0 36px 60px -30px rgb(59 42 32 / 0.6);
+  }
+
+  .card:hover .tilePx {
+    translate: -4px -4px;
+    box-shadow: 12px 12px 0 #000;
+  }
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22%, 0) scale(0.84);
+  }
+}
+
+@keyframes tile-in-px {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 30%, 0) scale(0.7);
+  }
+}
+
+/* ---------- why TYEA: the statement lights up as it is read ---------- */
+
+.word {
+  /* a word never breaks inside; the space after it sits outside the span */
+  white-space: nowrap;
+}
+
+/*
+ * CSS only (scroll-driven), like inner/LitText: the words light up one after
+ * another while the statement moves from the bottom of the screen to about
+ * the middle. Each word brightens over its own slice of the statement's view
+ * timeline (--i of --n), overlapping its neighbours, so a soft edge runs
+ * through the text. Without JavaScript, with reduced motion or in browsers
+ * without scroll-driven animations every word is simply lit.
+ */
+@supports (animation-timeline: view()) {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .lit {
+      view-timeline-name: --tyea-why;
+    }
+
+    .word {
+      animation: lit linear both;
+      animation-timeline: --tyea-why;
+      animation-range:
+        cover calc(3% + var(--i, 0) / var(--n, 1) * 30%)
+        cover calc(13% + var(--i, 0) / var(--n, 1) * 30%);
+    }
+  }
+}
+
+/* A word that is not lit yet stays at 55%: 3:1 or more on cream for this
+   large text (WCAG AA large text), as in inner/LitText. */
+@keyframes lit {
+  from {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- follow: rows come in from the side, tint on hover ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* With data-reveal-fx="stagger": the rows arrive one after another from the
+     left (reference: list items, 2.5rem) instead of from below. */
+  .fromSide[data-reveal="pending"] > * {
+    transform: translate3d(-2.5rem, 0, 0);
+  }
+}
+
+/* A sand tint wipes in under the row (reference: rows get a tint and the
+   arrow moves). It reaches a little past the row so the text never sits on
+   its edge. */
+.row {
+  position: relative;
+  isolation: isolate;
+}
+
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -0.75rem;
+  z-index: -1;
+  border-radius: 3px;
+  background: var(--color-sand, #f3eedb);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* On keyboard focus the tint fills the focus ring exactly (globals.css draws
+   the ring 3px outside the row, rounded), so ring and tint read as one box. */
+.row:focus-visible::before {
+  inset: -3px;
+  border-radius: 5px;
+  transform: none;
+}
+
+/* The YouTube glyph's cut-out follows the surface under it. */
+.row:focus-visible {
+  --icon-cutout: var(--color-sand, #f3eedb);
+}
+
+@media (hover: hover) {
+  .row:hover::before {
+    transform: none;
+  }
+
+  .row:hover {
+    --icon-cutout: var(--color-sand, #f3eedb);
+  }
+}
+
+.icon {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row::before {
+    transition: transform 0.6s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+
+  .icon {
+    transition: scale 0.6s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+
+  .row:focus-visible .icon {
+    scale: 1.15;
+  }
+
+  @media (hover: hover) {
+    .row:hover .icon {
+      scale: 1.15;
+    }
+  }
+}

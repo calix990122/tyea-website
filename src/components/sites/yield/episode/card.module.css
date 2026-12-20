@@ -1,0 +1,70 @@
+/*
+ * Hover and keyboard-focus motion for the episode, Short and follow cards,
+ * on top of the shared vocabulary in src/app/motion.css (.fx-zoom,
+ * .fx-underline, data-tilt with .fx-glare, data-spotlight, data-cursor).
+ *
+ * No entrance here: the lists and rails that hold the cards own it (the
+ * episodes index: episodes.module.css; the YIELD page's rails: their own).
+ *
+ * Hover only where hover is real. What says "this is a link" (the arrow
+ * square, the picture zoom, the title underline) also shows on keyboard
+ * focus. Every transition here sits inside
+ * (prefers-reduced-motion: no-preference).
+ */
+
+/* Picture zoom on hover (.fx-zoom), as on the reference's cards (1.035-1.06). */
+.card,
+.short {
+  --zoom: 1.05;
+}
+
+/* The arrow square fades in (utilities on it) while its arrow slides in. */
+.chipArrow {
+  translate: -0.5rem 0;
+}
+
+/* ↗ comes in from the bottom left. */
+.chipArrowUp {
+  translate: -0.375rem 0.375rem;
+}
+
+@media (hover: hover) {
+  .card:hover :is(.chipArrow, .chipArrowUp),
+  .short:hover :is(.chipArrow, .chipArrowUp) {
+    translate: none;
+  }
+
+  /* The picture is its own link: hovering it draws the title's underline too. */
+  .card:hover .title {
+    background-size: 100% 1px;
+  }
+}
+
+/* Keyboard focus shows the same as hover. */
+.card:has(:focus-visible) .chip,
+.short:focus-visible .chip {
+  opacity: 1;
+}
+
+.card:has(:focus-visible) :is(.chipArrow, .chipArrowUp),
+.short:focus-visible :is(.chipArrow, .chipArrowUp) {
+  translate: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chipArrow,
+  .chipArrowUp {
+    transition: translate 0.6s var(--ease-out-expo);
+  }
+
+  .card:has(:focus-visible) .zoom,
+  .short:focus-visible .zoom {
+    scale: var(--zoom);
+  }
+}
+
+/* Follow card: a soft cream light follows the pointer over the dark panel (data-spotlight). */
+.spot {
+  --spot: rgb(254 251 234 / 0.12);
+  --spot-size: 20rem;
+}

@@ -1,0 +1,30 @@
+/*
+ * Noto Sans TC, the brand font for Chinese text.
+ *
+ * noto-tc-subset.woff2 holds only the characters the site uses. It is made by
+ * scripts/subset-noto.mjs, which runs before `npm run dev` and `npm run build`,
+ * so never edit it by hand. The script also reads the unicode-range below to
+ * decide which characters belong in the file: change the range here only.
+ *
+ * Speed: NotoTcActivation.tsx, the first thing in <body>, holds Noto Sans TC
+ * back until the page has finished loading, so the file never delays the first
+ * view. Until then Chinese text uses the device's own Chinese font
+ * (--font-noto-tc-system). Later pages of the same visit show Noto Sans TC at
+ * once, because the browser already has the file. Without JavaScript (or
+ * without that component) Noto Sans TC is simply on from the start.
+ * globals.css uses --font-noto-tc in every font stack, after Inter or Space Grotesk.
+ */
+@font-face {
+  font-family: "YIELD Noto Sans TC";
+  src: url("./noto-tc-subset.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2E80-2FDF, U+3000-303F, U+3100-312F, U+31A0-31BF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF, U+20000-2FA1F;
+}
+
+:root {
+  /* The device's own Chinese font: what shows while Noto Sans TC is held back, and its fallback. */
+  --font-noto-tc-system: "Noto Sans TC", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei";
+  --font-noto-tc: "YIELD Noto Sans TC", var(--font-noto-tc-system);
+}

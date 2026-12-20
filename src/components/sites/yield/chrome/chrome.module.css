@@ -1,0 +1,173 @@
+/*
+ * Motion for the site's chrome: the full-screen menu and the footer.
+ *
+ * Menu (reference: its menu curtain). With a mouse, a curtain drops from the
+ * top with a curved lower edge that flattens as it lands (1s, expo in-out);
+ * on touch screens a circle grows from the menu button instead (1.1s). Then
+ * the page names rise out of their own masks one after the other, and the
+ * side column fades up after them. Closing lifts the curtain (0.8s) while the
+ * content moves up. One registered number, --curtain (0 closed, 1 open),
+ * drives the shape, so the whole move follows one easing curve. Browsers
+ * that can't animate a registered property just show and hide the menu.
+ *
+ * Reduced motion: the menu appears and disappears with no animation.
+ */
+
+@property --curtain {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu[data-state="open"],
+  .menu[data-state="closing"] {
+    clip-path: circle(calc(var(--curtain) * 150%) at var(--menu-x, calc(100% - 2.5rem)) var(--menu-y, 2.25rem));
+  }
+
+  .menu[data-state="open"] {
+    animation: curtain 1.1s var(--ease-in-out-expo) backwards;
+  }
+
+  /* Its own keyframes, not "curtain" reversed: a new name is what makes the
+     browser start the animation over instead of reusing the finished one. */
+  .menu[data-state="closing"] {
+    animation: curtain-out 0.7s var(--ease-in-out-expo) both;
+  }
+
+  /* A mouse gets the curtain: the lower edge bows down by up to 22vh mid-way. */
+  @media (hover: hover) and (pointer: fine) {
+    .menu[data-state="open"],
+    .menu[data-state="closing"] {
+      clip-path: inset(
+        0 0 calc((1 - var(--curtain)) * 100%) 0 round 0 0 50% 50% / 0 0 calc(sin(var(--curtain) * 180deg) * 22vh)
+          calc(sin(var(--curtain) * 180deg) * 22vh)
+      );
+    }
+
+    .menu[data-state="open"] {
+      animation-duration: 1s;
+    }
+
+    .menu[data-state="closing"] {
+      animation-duration: 0.8s;
+    }
+  }
+
+  .menu[data-state="open"] .rise {
+    animation: rise 1.1s var(--ease-out-expo) both;
+    animation-delay: calc(0.3s + var(--i, 0) * 0.045s);
+  }
+
+  .menu[data-state="open"] .fade {
+    animation: fade-up 1s var(--ease-out-expo) both;
+    animation-delay: calc(0.5s + var(--i, 0) * 0.06s);
+  }
+
+  .menu[data-state="closing"] .inner {
+    animation: lift 0.8s var(--ease-in-out-expo) both;
+  }
+
+  /* With a mouse, the other page names dim while one is hovered; the current page stays bright. */
+  @media (hover: hover) and (pointer: fine) {
+    .menuLink {
+      transition: opacity 0.5s var(--ease-out-expo);
+    }
+
+    .menuList:hover .menuLink:not(:hover, [aria-current="page"]) {
+      opacity: 0.45;
+    }
+  }
+}
+
+@keyframes curtain {
+  from {
+    --curtain: 0;
+  }
+
+  to {
+    --curtain: 1;
+  }
+}
+
+@keyframes curtain-out {
+  from {
+    --curtain: 1;
+  }
+
+  to {
+    --curtain: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.25rem, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lift {
+  to {
+    opacity: 0.4;
+    transform: translate3d(0, -3.75rem, 0);
+  }
+}
+
+/* Each page name rises inside its own mask. The padding keeps descenders and
+   accents inside it; the negative margin cancels the padding in the layout. */
+.mask {
+  display: block;
+  overflow-y: clip;
+  padding-block: 0.12em 0.2em;
+  margin-block: -0.12em -0.2em;
+}
+
+.rise {
+  display: flex;
+}
+
+/*
+ * Footer: the closing wordmark rises out of the page's bottom edge as the
+ * last of the page scrolls in, and is fully up when the page ends (a
+ * scroll-linked animation, so it follows the reader's scroll exactly).
+ * Browsers without scroll-driven animations show it in place.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wordmark {
+      /* moved by the scroll: never a reload's scroll anchor (motion.css, section 3) */
+      overflow-anchor: none;
+      animation: wordmark linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes wordmark {
+  from {
+    transform: translate3d(0, 55%, 0) scale(0.96);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

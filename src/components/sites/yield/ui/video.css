@@ -1,0 +1,57 @@
+/*
+ * Videos looked after by VideoScope (motion/dom/video.ts). Keyed on the data
+ * attributes the markup and the script share, so it applies wherever they
+ * are; each component's own CSS places the layers. Not in a layer, like the
+ * CSS modules it sits next to: it only sets what they leave alone.
+ */
+
+/* A preview over a picture (a cover, the panel behind a logo): see-through
+   until its frames are coming, then it fades in. --video-on is how strongly
+   it shows (1 unless the component dims it). It never takes a click or a tap:
+   the card under it does. Reduced motion: it never plays, so it never shows. */
+[data-video="hover"] {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out-quart);
+}
+[data-video="hover"][data-video-state="playing"] {
+  opacity: var(--video-on, 1);
+}
+[data-video="hover"] > video {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* A film's Pause / Play button: both labels (and both icons) share one grid
+   cell, so the button never changes size, and the one that says what a press
+   does is shown. Before the script has run (intent "auto") the label follows
+   the visitor's motion setting, which is what the script then does. */
+[data-video-swap] {
+  display: inline-grid;
+}
+[data-video-swap] > * {
+  grid-area: 1 / 1;
+}
+[data-video-intent="on"] [data-video-when="off"],
+[data-video-intent="off"] [data-video-when="on"] {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-video-intent="auto"] [data-video-when="off"] {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-video-intent="auto"] [data-video-when="on"] {
+    visibility: hidden;
+  }
+}
+
+/* While a video with sound plays, the button that started it steps aside
+   (keeping its place, so nothing moves) and the video's own controls take
+   over. */
+[data-video-full="started"] [data-video-start] {
+  visibility: hidden;
+}

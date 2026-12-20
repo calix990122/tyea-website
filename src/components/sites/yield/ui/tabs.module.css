@@ -1,0 +1,46 @@
+/*
+ * Tabs motion (Tabs.tsx). The selected tab's dark fill is one shape that
+ * slides and resizes from tab to tab; Tabs.tsx writes its place into
+ * --ind-x / --ind-y / --ind-w / --ind-h before the first paint. It only
+ * animates once someone has picked a tab (data-anim on the root), so the page
+ * never opens with a fill sliding in, and the newly shown panel fades up.
+ */
+
+.indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--ind-w, 0px);
+  height: var(--ind-h, 0px);
+  border-radius: 4px;
+  background-color: var(--color-espresso);
+  transform: translate3d(var(--ind-x, 0px), var(--ind-y, 0px), 0);
+  pointer-events: none;
+}
+
+/* Windows High Contrast: the selected tab takes the system Highlight pair
+   itself (Tabs.tsx), so the fill would only be repainted as Canvas. */
+@media (forced-colors: active) {
+  .indicator {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-anim] .indicator {
+    transition:
+      transform 0.7s var(--ease-out-expo),
+      width 0.7s var(--ease-out-expo),
+      height 0.7s var(--ease-out-expo);
+  }
+  [data-anim] > .panel:not([hidden]) {
+    animation: panel-in 0.8s var(--ease-out-expo) backwards;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+  }
+}

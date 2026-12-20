@@ -1,0 +1,1177 @@
+/*
+ * 8.bit.money's own look, for its page only (the brief: the series keeps its
+ * identity inside TYEA's site). Everything is taken from its videos: the
+ * dithered night sky, white and lavender stars, chunky outlined pixel type,
+ * the black ticker band, the pixel city and the PICO-8-style palette.
+ *
+ * Rules:
+ * - Body text stays Inter in cream (13:1 or more on navy and night). The
+ *   pixel font (--font-pixel) is for titles, labels and buttons only;
+ *   Chinese text falls back to Noto Sans TC.
+ * - Looping animation (stars, coin, windows, cursor) carries .loop: the
+ *   page's Pause button stops it (WCAG 2.2.2), reduced motion and no-JS
+ *   never start it.
+ * - Hover moves in hard steps(), like a sprite.
+ */
+
+.page {
+  --px-navy: #1d2b53;
+  --px-navy-2: #243463;
+  --px-night: #0c1026;
+  --px-deep: #0e1638;
+  --px-gold: #ffec27;
+  --px-orange: #ffa300;
+  --px-red: #ff004d;
+  --px-green: #00e436;
+  --px-blue: #29adff;
+  --px-white: #fff1e8;
+  --px-lavender: #83769c;
+  --px-silver: #c2c3c7;
+  --px-grey: #5f574f;
+  --px-font: var(--font-pixel), var(--font-display, ui-sans-serif, system-ui, sans-serif);
+  --focus-ring: var(--color-cream, #fefbea);
+
+  background: var(--px-night);
+  color: var(--color-cream, #fefbea);
+}
+
+.page ::selection {
+  background: var(--px-gold);
+  color: var(--px-night);
+}
+
+/* ---------- type ---------- */
+
+.pxLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  font-family: var(--px-font);
+  font-synthesis: none;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--px-silver);
+}
+
+.pxDot {
+  width: 0.5em;
+  height: 0.5em;
+  background: var(--px-gold);
+}
+
+.pxTitle {
+  font-family: var(--px-font);
+  font-synthesis: none;
+  font-weight: 700;
+  font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--px-white);
+  text-shadow: 0.08em 0.08em 0 #000;
+  text-wrap: balance;
+}
+
+/* 繁中 titles stay in one face (Noto Sans TC), with the same hard shadow. */
+.pxTitle:lang(zh-Hant-TW) {
+  font-family: var(--font-display, ui-sans-serif, sans-serif);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.lead {
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--color-muted-cream, #c7c0b1);
+}
+
+/* ---------- pixel buttons (hard shadow, press down) ---------- */
+
+.pxButton {
+  --btn-bg: var(--px-gold);
+  --btn-fg: var(--px-night);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.875rem 1.25rem 0.8125rem;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--px-font);
+  font-synthesis: none;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow:
+    inset -4px -4px 0 rgb(0 0 0 / 0.24),
+    inset 4px 4px 0 rgb(255 255 255 / 0.4),
+    6px 6px 0 #000;
+  transition:
+    translate 0.16s steps(2, end),
+    box-shadow 0.16s steps(2, end);
+}
+
+.pxButtonGhost {
+  --btn-bg: var(--px-navy);
+  --btn-fg: var(--color-cream, #fefbea);
+  box-shadow:
+    inset -4px -4px 0 rgb(0 0 0 / 0.3),
+    inset 4px 4px 0 rgb(255 255 255 / 0.12),
+    6px 6px 0 #000;
+}
+
+.pxButtonIcon {
+  width: 0.875rem;
+  flex: none;
+}
+
+@media (hover: hover) {
+  .pxButton:hover {
+    translate: -2px -2px;
+    box-shadow:
+      inset -4px -4px 0 rgb(0 0 0 / 0.24),
+      inset 4px 4px 0 rgb(255 255 255 / 0.4),
+      8px 8px 0 #000;
+  }
+  .pxButtonGhost:hover {
+    box-shadow:
+      inset -4px -4px 0 rgb(0 0 0 / 0.3),
+      inset 4px 4px 0 rgb(255 255 255 / 0.12),
+      8px 8px 0 #000;
+  }
+}
+
+.pxButton:active {
+  translate: 6px 6px;
+  box-shadow:
+    inset -4px -4px 0 rgb(0 0 0 / 0.24),
+    inset 4px 4px 0 rgb(255 255 255 / 0.4),
+    0 0 0 #000;
+}
+
+/* ---------- hero: the night sky of the videos ---------- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  /* reaches up under the see-through header, so the sky runs behind it */
+  margin-top: calc(var(--header-h) * -1);
+  padding-top: var(--header-h);
+  /* the bar above the header (2.75rem) stays in view with the whole hero */
+  min-height: min(calc(100svh - 2.75rem), 62rem);
+  view-timeline-name: --px-hero;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  background: var(--px-night);
+}
+
+/* The bands and the stars, a far layer (data-speed="0.9" in Sky.tsx). On
+   the first screen it keeps its place until it is centred, which for the
+   hero is almost at once; from there it drifts down at a tenth of the
+   scroll. The top band reaches 64px above the sky (four of its 16px tiles,
+   so the pattern sits exactly where it did; .sky clips it) to cover the
+   little it drifts while the top of the hero is still in view. */
+.skyDepth {
+  position: absolute;
+  inset: 0;
+}
+
+/* The dithered gradient, in bands of 4px pixels: navy at the top, a
+   checkerboard that thins out, night at the bottom (as in the videos). */
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-repeat: repeat;
+}
+.bandTop {
+  top: -64px;
+  height: calc(36% + 64px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath fill='%231d2b53' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23243463' d='M0 0h4v4H0zM8 8h4v4H8z'/%3E%3C/svg%3E");
+  background-size: 16px 16px;
+}
+.band75 {
+  top: 36%;
+  height: 12%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%231d2b53' d='M0 0h8v4H4v4H0z'/%3E%3C/svg%3E");
+  background-size: 8px 8px;
+}
+.band50 {
+  top: 48%;
+  height: 12%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%231d2b53' d='M0 0h4v4H0zM4 4h4v4H4z'/%3E%3C/svg%3E");
+  background-size: 8px 8px;
+}
+.band25 {
+  top: 60%;
+  height: 12%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%231d2b53' d='M0 0h4v4H0z'/%3E%3C/svg%3E");
+  background-size: 8px 8px;
+}
+
+.stars {
+  position: absolute;
+  inset: -20% 0 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff1e8' d='M160 28h4v4h-4zM4 188h4v4h-4zM68 60h4v4h-4zM56 32h4v4h-4zM188 24h4v4h-4z'/%3E%3Cpath fill='%2383769c' d='M172 188h4v4h-4zM228 136h4v4h-4zM20 148h4v4h-4zM108 8h4v4h-4zM4 20h4v4h-4zM52 56h4v4h-4zM128 152h4v4h-4z'/%3E%3Cpath fill='%232b3c70' d='M4 140h4v4h-4zM48 180h4v4h-4zM164 176h4v4h-4zM136 104h4v4h-4zM56 112h4v4h-4zM148 68h4v4h-4zM204 220h4v4h-4zM0 192h4v4h-4zM204 40h4v4h-4zM176 108h4v4h-4z'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+.sparkle {
+  position: absolute;
+  width: clamp(14px, 0.8rem + 0.6vw, 22px);
+}
+
+.sparkleMd {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .sparkleMd {
+    display: block;
+  }
+
+  .sparkleSm {
+    display: none;
+  }
+}
+
+.heroInner {
+  position: relative;
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 2.5rem;
+  padding-block: clamp(2rem, 1rem + 4vw, 4.5rem) 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .heroInner {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    column-gap: var(--gutter);
+  }
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+/* The title: chunky gold pixel letters with a black outline and a hard
+   shadow, like the words on the covers. */
+.logoTitle {
+  font-family: var(--px-font);
+  font-synthesis: none;
+  font-weight: 700;
+  /* sized to fit its column on one line (about 9em wide with the outline) */
+  font-size: clamp(2rem, 9.4vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--px-gold);
+  --o: max(3px, 0.045em);
+  text-shadow:
+    calc(var(--o) * -1) 0 0 #000,
+    var(--o) 0 0 #000,
+    0 calc(var(--o) * -1) 0 #000,
+    0 var(--o) 0 #000,
+    calc(var(--o) * -1) calc(var(--o) * -1) 0 #000,
+    var(--o) calc(var(--o) * -1) 0 #000,
+    calc(var(--o) * -1) var(--o) 0 #000,
+    var(--o) var(--o) 0 #000,
+    calc(var(--o) * 2.2) calc(var(--o) * 2.2) 0 #000;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .logoTitle {
+    font-size: clamp(2.75rem, 5.9vw, 6.25rem);
+  }
+}
+
+.letter {
+  display: inline-block;
+}
+
+.whatIf {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-family: var(--px-font);
+  font-synthesis: none;
+  font-weight: 700;
+  font-size: clamp(1.25rem, 0.85rem + 1.7vw, 2.375rem);
+  line-height: 1;
+  color: var(--px-white);
+  text-shadow: 0.09em 0.09em 0 #000;
+  text-transform: uppercase;
+}
+
+.whatIfMark {
+  color: var(--px-green);
+}
+
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.85em;
+  background: var(--px-white);
+  box-shadow: 0.09em 0.09em 0 #000;
+}
+
+.whatIfSparkle {
+  width: 0.6em;
+  margin-left: clamp(2.5rem, 12vw, 10rem);
+}
+
+/* The intro sits in a game's dialog box: white frame, black edge. */
+.dialog {
+  position: relative;
+  max-width: 40rem;
+  padding: 1.25rem 1.5rem 1.75rem;
+  background: rgb(12 16 38 / 0.86);
+  border: 4px solid var(--px-white);
+  box-shadow:
+    0 0 0 4px #000,
+    10px 10px 0 4px #000;
+}
+
+.dialog::after {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  bottom: 0.75rem;
+  width: 12px;
+  height: 8px;
+  background: var(--px-gold);
+  clip-path: polygon(0 0, 100% 0, 100% 25%, 75% 25%, 75% 50%, 62.5% 50%, 62.5% 75%, 37.5% 75%, 37.5% 50%, 25% 50%, 25% 25%, 0 25%);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding-top: 0.5rem;
+}
+
+/* The handle is what people type, so it keeps its real lower case: the pixel font only has capitals. */
+.handle {
+  font-family: var(--font-display, ui-sans-serif, sans-serif);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--px-silver);
+}
+
+/* the coin, floating. It is 26 x 27 pixel art, so its width is rounded to
+   whole 26 px steps (13 px on 2x screens): every art pixel then gets the same
+   whole number of device pixels, and its columns don't come out uneven. A
+   browser without round() keeps the plain clamp(). */
+.coinStage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  justify-self: center;
+  width: clamp(8.5rem, 3rem + 20vw, 19rem);
+  width: round(nearest, clamp(8.5rem, 3rem + 20vw, 19rem), 26px);
+}
+
+@media (resolution: 2dppx) {
+  .coinStage {
+    width: round(nearest, clamp(8.5rem, 3rem + 20vw, 19rem), 13px);
+  }
+}
+
+.coinFlip {
+  display: block;
+  width: 100%;
+}
+
+.coin {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(8px 8px 0 #000);
+}
+
+.coinShadow {
+  width: 58%;
+  height: clamp(8px, 0.4rem + 0.5vw, 16px);
+  margin-top: clamp(14px, 0.6rem + 1vw, 28px);
+  background: #05071a;
+}
+
+.coinSparkle {
+  position: absolute;
+  width: clamp(14px, 0.7rem + 0.6vw, 22px);
+}
+
+.pauseButton {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 1rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  background: #000;
+  color: var(--px-silver);
+  font-family: var(--px-font);
+  font-synthesis: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 2px var(--px-grey);
+}
+
+@media (hover: hover) {
+  .pauseButton:hover {
+    color: var(--px-gold);
+  }
+}
+
+/* ---------- the pixel city and the ticker ---------- */
+
+.skylineWrap {
+  position: relative;
+  height: clamp(7rem, 3.5rem + 11vw, 16rem);
+  margin-top: auto;
+}
+
+.skyline {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ticker {
+  position: relative;
+  /* clip, not hidden: a hidden box is a scroll container, and the track's
+     scroll-linked slide (view()) would follow this box, which never
+     scrolls, instead of the page */
+  overflow: clip;
+  background: #000;
+  border-block: 4px solid var(--px-grey);
+  padding-block: 0.7rem 0.6rem;
+}
+
+.tickerTrack {
+  display: flex;
+  width: max-content;
+  gap: 2.25rem;
+  font-family: var(--px-font);
+  font-synthesis: none;
+  font-weight: 700;
+  font-size: clamp(1.125rem, 0.85rem + 1.1vw, 1.875rem);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--px-lavender);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tickerItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.25rem;
+}
+
+.tickerItem::after {
+  content: "";
+  width: 0.45em;
+  height: 0.45em;
+  background: var(--px-gold);
+}
+
+.cityEnd {
+  position: relative;
+  height: clamp(6rem, 3rem + 9vw, 13rem);
+  background: var(--px-night);
+}
+
+/* ---------- sections ---------- */
+
+.section {
+  position: relative;
+  padding-block: clamp(4rem, 2.5rem + 5vw, 7.5rem);
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .sectionHead {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.sectionHeadText {
+  display: flex;
+  max-width: 52rem;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ---------- featured videos: the real covers in pixel frames ---------- */
+
+.covers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.25rem 1rem;
+  margin-top: 3rem;
+}
+
+@media (min-width: 1024px) {
+  .covers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.5rem var(--gutter);
+  }
+}
+
+.coverLink {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  color: inherit;
+}
+
+.coverFrame {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: var(--px-navy);
+  border: 4px solid #000;
+  box-shadow: 8px 8px 0 #000;
+  transition:
+    translate 0.2s steps(2, end),
+    box-shadow 0.2s steps(2, end);
+}
+
+.coverImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.coverGlare {
+  position: absolute;
+  inset: 0;
+}
+
+.playBadge {
+  position: absolute;
+  right: 0.625rem;
+  bottom: 0.625rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--px-gold);
+  box-shadow:
+    inset -3px -3px 0 rgb(0 0 0 / 0.25),
+    4px 4px 0 #000;
+  transition: translate 0.2s steps(2, end);
+}
+
+.playIcon {
+  width: 0.75rem;
+  margin-left: 0.1875rem;
+}
+
+.coverTitle {
+  font-family: var(--font-display, ui-sans-serif, sans-serif);
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.1875rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  transition: color 0.2s steps(2, end);
+}
+
+.coverCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: -0.375rem;
+  font-family: var(--px-font);
+  font-synthesis: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--px-silver);
+}
+
+@media (hover: hover) {
+  .coverLink:hover .coverFrame {
+    translate: -4px -4px;
+    box-shadow: 12px 12px 0 #000;
+  }
+  .coverLink:hover .playBadge {
+    translate: 0 -4px;
+  }
+  .coverLink:hover .coverTitle {
+    color: var(--px-gold);
+  }
+}
+
+.coverLink:focus-visible .coverFrame {
+  translate: -4px -4px;
+  box-shadow: 12px 12px 0 #000;
+}
+.coverLink:focus-visible .coverTitle {
+  color: var(--px-gold);
+}
+
+/* A card whose video plays here (FeaturedStrip, VideoCard with an MP4). The
+   frame holds two layers: the whole video, whose poster is the cover, and
+   the silent preview over it (ui/video.css fades it in while it plays). */
+.coverPlayer {
+  position: relative;
+}
+
+.coverLayer {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* "Play with sound", set like "Watch on Instagram". Its ::after covers the
+   card, so the whole card starts the video (and is the button's target). */
+/* A card with a player and a reel link: the figure takes the row's spare
+   height, so the links under it line up across the row. */
+.coverItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.coverItem > .coverPlayer {
+  flex: 1;
+}
+
+/* "Watch on Instagram" under a playing card: a real link to the reel, set like
+   the card's other labels, gold on the night (about 16:1). It sits outside
+   the figure, so the Play button's ::after never covers it. The page's own
+   focus ring (cream, 2px) shows on keyboard focus; forced colours draw theirs. */
+.coverReel {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-family: var(--px-font);
+  font-synthesis: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--px-gold);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+@media (hover: hover) {
+  .coverReel:hover {
+    color: var(--px-white);
+  }
+}
+
+.coverStart {
+  align-self: flex-start;
+  cursor: pointer;
+  text-align: left;
+}
+
+.coverStart::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.coverPlayer:has(.coverStart:focus-visible) .coverFrame {
+  translate: -4px -4px;
+  box-shadow: 12px 12px 0 #000;
+}
+.coverPlayer:has(.coverStart:focus-visible) .coverTitle {
+  color: var(--px-gold);
+}
+
+/* Keyboard focus on the video itself (after "Play with sound", or on its own
+   controls without JavaScript): the frame's overflow cuts the video's ring
+   off, so the frame draws it. */
+.coverPlayer:has(video:focus-visible) .coverFrame {
+  outline: 2px solid var(--focus-ring, #fefbea);
+  outline-offset: 3px;
+}
+
+/* Full screen (its own button, or a phone's "Play with sound"): the whole
+   picture, captions included, not the card's crop. */
+.coverImg:fullscreen {
+  object-fit: contain;
+}
+
+/* Playing with sound: the video's own controls take over, so the card holds
+   still (no lift, no lean) and the play badge and glare step aside. */
+.coverPlayer[data-video-full="started"] {
+  transform: none;
+}
+.coverPlayer[data-video-full="started"] .coverFrame {
+  translate: none;
+  box-shadow: 8px 8px 0 #000;
+}
+.coverPlayer[data-video-full="started"] .playBadge,
+.coverPlayer[data-video-full="started"] .coverGlare {
+  visibility: hidden;
+}
+
+/* Under the cards: what playing here means (sound, an AI voice, captions). */
+.coverNote {
+  max-width: 40rem;
+  margin-top: 2.75rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+/* ---------- how it's made: a level map ---------- */
+
+.levelMap {
+  position: relative;
+  margin-top: 3.5rem;
+  view-timeline-name: --px-levels;
+}
+
+.track {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .track {
+    position: relative;
+    display: block;
+    height: 3rem;
+    margin-bottom: 1.75rem;
+    /* The runner's distance is measured in cqi, so it can move with translate. */
+    container-type: inline-size;
+  }
+}
+
+.trackLine,
+.trackFill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 2px);
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--line, var(--px-lavender)) 0 12px, transparent 12px 20px);
+}
+
+.trackFill {
+  --line: var(--px-gold);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.runner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3rem;
+  height: 3rem;
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 4px 0 #000);
+}
+
+.levels {
+  display: grid;
+  gap: 2.75rem;
+}
+
+@media (min-width: 768px) {
+  .levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem var(--gutter);
+  }
+}
+
+@media (min-width: 1280px) {
+  .levels {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.levelItem {
+  position: relative;
+}
+
+/* between stacked levels on phones: a dotted path */
+.levelItem:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 2.25rem;
+  top: 100%;
+  width: 4px;
+  height: 2.75rem;
+  background: repeating-linear-gradient(180deg, var(--px-lavender) 0 8px, transparent 8px 14px);
+}
+
+@media (min-width: 768px) {
+  .levelItem:not(:last-child)::after {
+    display: none;
+  }
+}
+
+.level {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem 1.375rem 1.375rem;
+  background: var(--px-navy);
+  border: 4px solid var(--px-white);
+  box-shadow:
+    0 0 0 4px #000,
+    10px 10px 0 4px #000;
+}
+
+.levelTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.levelTag {
+  font-family: var(--px-font);
+  font-synthesis: none;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--px-gold);
+}
+
+.levelIcon {
+  width: 3rem;
+  flex: none;
+}
+
+.levelTitle {
+  font-family: var(--font-display, ui-sans-serif, sans-serif);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.levelBody {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-muted-cream, #c7c0b1);
+}
+
+.levelTools {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.375rem 0.625rem 0.3125rem;
+  background: #000;
+  font-family: var(--px-font);
+  font-synthesis: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--px-silver);
+}
+
+/* ---------- also from TYEA: YIELD on cream (its logo only sits on cream) ---------- */
+
+.portal {
+  filter: drop-shadow(10px 10px 0 #000);
+}
+
+.portalBox {
+  /* corners that step in by one 4px pixel */
+  clip-path: polygon(
+    0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%,
+    8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)
+  );
+}
+
+/* ---------- the looping animation, which the Pause button stops ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* on load */
+  .letter {
+    animation: letter-drop 0.7s steps(5, end) backwards;
+    animation-delay: calc(120ms + var(--i, 0) * 55ms);
+  }
+  .dialog {
+    animation: rise 0.5s steps(4, end) 0.45s backwards;
+  }
+  .coinStage {
+    animation: rise 0.6s steps(5, end) 0.3s backwards;
+  }
+
+  /* loops */
+  .coin.loop {
+    animation: bob 2.2s steps(3, end) infinite;
+  }
+  .coinShadow.loop {
+    animation: shadow 2.2s steps(3, end) infinite;
+  }
+  .twinkle.loop {
+    animation: twinkle 3.2s steps(1, end) infinite;
+    animation-delay: var(--d, 0s);
+  }
+  .caret.loop {
+    animation: blink 1.1s steps(1, end) infinite;
+  }
+  .window.loop {
+    animation: window 6.3s steps(1, end) infinite;
+  }
+  .dialog::after {
+    animation: blink 1.1s steps(1, end) infinite;
+  }
+
+  @media (hover: hover) {
+    .coinStage:hover .coinFlip {
+      animation: flip 0.8s steps(8, end);
+    }
+  }
+
+  /* the Pause button */
+  .page[data-paused="true"] .loop,
+  .page[data-paused="true"] .dialog::after {
+    animation-play-state: paused;
+  }
+}
+
+/* Without JavaScript the Pause button can't work, so nothing loops. */
+@media (scripting: none) {
+  .loop,
+  .dialog::after {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pauseButton {
+    display: none;
+  }
+}
+
+/* scroll-linked: the sky and the city move at different speeds */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* moved by the scroll: never a reload's scroll anchor (motion.css, section 3) */
+    .stars,
+    .heroText,
+    .coinParallax {
+      overflow-anchor: none;
+    }
+    .stars {
+      animation: drift-down linear both;
+      animation-timeline: --px-hero;
+      animation-range: exit 0% exit 100%;
+    }
+    .skylineFar {
+      animation: city-far linear both;
+      animation-timeline: --px-hero;
+      animation-range: exit 0% exit 100%;
+    }
+    .heroText {
+      animation: hero-out linear both;
+      animation-timeline: --px-hero;
+      animation-range: exit 0% exit 80%;
+    }
+    .coinParallax {
+      animation: coin-out linear both;
+      animation-timeline: --px-hero;
+      animation-range: exit 0% exit 100%;
+    }
+    .tickerTrack {
+      animation: ticker linear both;
+      animation-timeline: view();
+    }
+    .tickerReverse .tickerTrack {
+      animation-name: ticker-reverse;
+    }
+    .runner {
+      animation: run linear both;
+      animation-timeline: --px-levels;
+      animation-range: entry 90% exit 40%;
+    }
+    .trackFill {
+      animation: fill linear both;
+      animation-timeline: --px-levels;
+      animation-range: entry 90% exit 40%;
+    }
+  }
+}
+
+@keyframes letter-drop {
+  from {
+    transform: translateY(-0.55em);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-7%);
+  }
+}
+
+@keyframes shadow {
+  50% {
+    transform: scaleX(0.82);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  62% {
+    opacity: 1;
+  }
+  64%,
+  78% {
+    opacity: 0.25;
+  }
+  80% {
+    opacity: 1;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes window {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes flip {
+  25% {
+    transform: scaleX(0.1);
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+  75% {
+    transform: scaleX(0.1);
+  }
+}
+
+@keyframes drift-down {
+  to {
+    translate: 0 22%;
+  }
+}
+
+@keyframes city-far {
+  to {
+    translate: 0 18%;
+  }
+}
+
+@keyframes hero-out {
+  to {
+    translate: 0 -14%;
+    opacity: 0.1;
+  }
+}
+
+@keyframes coin-out {
+  to {
+    translate: 0 -30%;
+  }
+}
+
+@keyframes ticker {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -24% 0;
+  }
+}
+
+@keyframes ticker-reverse {
+  from {
+    translate: -24% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/* translate, not left: it stays on the compositor and never counts as a layout shift. */
+@keyframes run {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: calc(100cqi - 3rem) 0;
+  }
+}
+
+@keyframes fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Forced colours: the sky's pictures (data-URL backgrounds, which forced
+   colours keep) and the pixel city would sit under the system's focus ring
+   in the header and on the Pause button and hide it. They are decoration,
+   so the header and the stage show the system canvas instead. */
+@media (forced-colors: active) {
+  .band,
+  .stars,
+  .sparkle,
+  .skyline {
+    display: none;
+  }
+}

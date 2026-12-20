@@ -1,0 +1,244 @@
+/*
+ * The YIELD page's film band (home/FilmBand.tsx): the opening titles as a
+ * scroll-scrubbed pinned scene, built like "Why YIELD" (why.module.css).
+ *
+ * Pinned (JavaScript on, motion allowed, a screen at least 28rem tall): the
+ * wrapper (.scene) is 700svh tall and .stage sticks to the screen, so the
+ * film, full screen (100vw × 100svh, the whole film on its own cream), stays
+ * put while motion/dom/scrub.ts turns the page's scroll into the film's time
+ * and writes --scrub (0 → 1) for the hint and the meter. The same script
+ * marks <html data-film-pinned> so the fixed header slides away meanwhile.
+ * The pinned height is in the page from the start (no layout shift when
+ * React runs). The controller reads --scrub-pinned to know it is pinned.
+ *
+ * Everywhere else (JavaScript off, reduced motion, a short landscape phone)
+ * it is a normal band with the film at full width: its own controls without
+ * JavaScript, or the poster and a Play button (the controller sets
+ * data-scrub-state="play"; that also unpins, for Data Saver). The film's
+ * own cream is the page's, so the band is sand: that is what gives the frame
+ * its edge.
+ */
+
+.band {
+  padding-block: clamp(1.25rem, 0.8rem + 1.2vw, 2rem) clamp(2.75rem, 1.5rem + 3.5vw, 5rem);
+  /* The frame's corners measure the band (100cqi, no scrollbar maths). */
+  container-type: inline-size;
+}
+
+.scene {
+  position: relative;
+}
+
+.box {
+  position: relative;
+  max-width: var(--max-w, 1680px);
+  margin-inline: auto;
+}
+
+.frame {
+  /* The inset it opens from: wider than the page gutter, so the opening reads. */
+  --expand-x: max(var(--gutter), 4.5vw);
+  --expand-r: 20px;
+  /* The film's own cream (one step from the page's), so the frame is whole
+     before the poster has painted. */
+  background: #fefbe9;
+  /* On screens wider than --max-w the frame stops short of the edges: there
+     it keeps the rounded corners it opened from (as round as the sand beside
+     it is wide, up to --expand-r); square where it meets the screen's edge. */
+  border-radius: clamp(0px, (100cqi - var(--max-w, 1680px)) / 2, var(--expand-r));
+}
+
+/* Shown by the controller only: the scroll hint while scrubbing, the meter
+   under it, and the Play / Pause button in the fallback. */
+.hint,
+.meter {
+  display: none;
+}
+
+.scene[data-scrub-state="play"] .toggle {
+  display: inline-flex;
+}
+
+/* ---------- pinned ---------- */
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (height >= 28rem) {
+  .scene {
+    --scrub-pinned: 1;
+  }
+
+  /* No band around a pinned film: it is the whole screen (the header slides
+     away while it is, scrub.ts + globals.css). */
+  .band:has(> .scene:not([data-scrub-state="play"])) {
+    padding-block: 0;
+  }
+
+  /* 700svh: the page scrolls 600 screens' worth for the 20 s, about 5 cm of
+     wheel per second of film on a laptop. */
+  .scene:not([data-scrub-state="play"]) {
+    height: 700svh;
+    /* The film's own cream: where a screen is not 16:9, the film sits on it. */
+    background: #fefbe9;
+  }
+
+  .scene:not([data-scrub-state="play"]) .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  .scene:not([data-scrub-state="play"]) .box {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+
+  .scene:not([data-scrub-state="play"]) .frame {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    overflow: clip;
+    /* Not the inset opening: the frame is the screen. */
+    animation: none;
+    clip-path: none;
+  }
+
+  .scene:not([data-scrub-state="play"]) .video {
+    height: 100%;
+    aspect-ratio: auto;
+    /* The whole film, never cropped (its words run close to the edges). */
+    object-fit: contain;
+  }
+
+  /* The hint and the meter float over the bottom of the screen, each on a
+     cream plate: the film's bottom edge is cream, espresso or gold. */
+  .scene[data-scrub-state="scrub"] .hint {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    translate: -50% 0;
+    max-width: calc(100% - 2 * var(--gutter));
+    margin: 0;
+    padding: 0.75rem 1.125rem;
+    border-radius: 4px;
+    background: #fefbe9;
+    box-shadow: 0 0 0 1px rgb(59 42 32 / 0.12);
+    text-align: center;
+    /* Fades out once the film is moving (the first 4% of the scroll). */
+    opacity: clamp(0, calc(1 - var(--scrub, 0) * 25), 1);
+  }
+
+  .scene[data-scrub-state="scrub"] .meter {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    translate: -50% 0;
+    width: min(calc(100% - 2 * var(--gutter)), 14rem);
+    height: 3px;
+    background: linear-gradient(rgb(59 42 32 / 0.16), rgb(59 42 32 / 0.16)), #fefbe9;
+    box-shadow: 0 0 0 3px #fefbe9;
+    overflow: clip;
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--color-espresso, #3b2a20);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--scrub, 0));
+  }
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #fefbe9;
+  border-radius: inherit;
+}
+
+/* Full screen (its own controls, without JavaScript): the whole film, on its
+   cream, with square corners. */
+.video:fullscreen {
+  object-fit: contain;
+  border-radius: 0;
+}
+
+/* Pause / Play, over the film's bottom corner: espresso glass with cream
+   letters, readable over every scene of the film (cream, espresso,
+   terracotta, gold). At least 44 px; icon only on phones (the label is
+   still read). The frame finishes opening before this corner is on screen. */
+.toggle {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--gutter);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.5rem 1.0625rem 0.5rem 0.9375rem;
+  border-radius: 4px;
+  background: rgb(59 42 32 / 0.8);
+  box-shadow: 0 0 0 1px rgb(254 251 234 / 0.16);
+  color: var(--color-cream, #fefbea);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+:lang(zh-Hant-TW) .toggle {
+  letter-spacing: 0.08em;
+}
+
+/* Seen on cream and on espresso alike: a cream ring inside an espresso one. */
+.toggle:focus-visible {
+  outline: 2px solid var(--color-espresso, #3b2a20);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--color-cream, #fefbea);
+}
+
+@media (hover: hover) {
+  .toggle {
+    transition: background-color 0.4s var(--ease-out-quart);
+  }
+  .toggle:hover {
+    background-color: var(--color-espresso, #3b2a20);
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .toggle {
+    padding: 0;
+  }
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Forced colours drop the box-shadow and paint the outline in the system's
+   colour over the film, where it can vanish: draw it inside the button,
+   on its own backplate, in the text colour. */
+@media (forced-colors: active) {
+  .toggle:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: -5px;
+  }
+}

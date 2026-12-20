@@ -1,0 +1,402 @@
+/*
+ * The dotted globe in the TYEA home hero: tyea/HeroGlobe.tsx renders an
+ * empty [data-globe] box and motion/dom/globe.ts fills it after the page has
+ * loaded (canvas, Taiwan's label, a pause button). Global CSS on data
+ * attributes (no CSS module), so a plain HTML copy of the page can use it.
+ *
+ * Without JavaScript the box is not shown and takes no room. Under reduced
+ * motion nothing fades or moves by itself. Brand tokens carry hex fallbacks.
+ */
+
+/* ---------- the globe ---------- */
+
+[data-globe] {
+  position: relative;
+  opacity: 0;
+}
+
+[data-globe][data-globe-ready] {
+  opacity: 1;
+}
+
+/* The disc: focusable (an image you can turn). */
+[data-globe-stage] {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  cursor: grab;
+  /* vertical swipes still scroll the page; sideways drags turn the globe */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-globe-stage][data-dragging] {
+  cursor: grabbing;
+}
+
+/* Its focus ring, round and espresso like the site's (globals.css), is drawn
+   by globe.ts on the canvas, so that it parts around the words over the globe
+   the way the dots do; an outline would run through them and the buttons. */
+[data-globe-stage]:focus-visible {
+  outline: none;
+}
+
+[data-globe-canvas] {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* Taiwan's label: small espresso capitals beside the dot, moved by the
+   script. The dots part around it (the canvas leaves a halo), so it needs
+   no background of its own. */
+[data-globe-tag] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--color-espresso, #3b2a20);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+:lang(zh-Hant-TW) [data-globe-tag] {
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+}
+
+[data-globe-tag][data-shown] {
+  opacity: 1;
+}
+
+/* The places in the videos: a round button over each pin, moved by the
+   script (it is hidden while its pin is out of sight). The pin itself is
+   drawn on the canvas; the button shows a ring and the place's name on
+   hover and focus. Taiwan's name is already shown beside its dot. */
+[data-globe-pins] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+[data-globe-pin] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2rem;
+  height: 2rem;
+  margin: -1rem 0 0 -1rem;
+  border-radius: 999px;
+  pointer-events: auto;
+  cursor: pointer;
+  /* a drag that starts on a pin turns the globe, as on the disc */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-globe-pin]::before {
+  content: "";
+  position: absolute;
+  inset: 0.375rem;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1.5px var(--color-espresso, #0a0a0a);
+  opacity: 0;
+  scale: 0.6;
+}
+
+[data-globe-pin]::after {
+  content: attr(data-name);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.125rem);
+  translate: 0 -50%;
+  padding: 0.3125rem 0.5rem;
+  border-radius: 3px;
+  background: var(--color-espresso, #0a0a0a);
+  color: var(--color-cream, #f6f4f1);
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-globe-pin][data-tagged]::after {
+  display: none;
+}
+
+[data-globe-pin]:hover::before,
+[data-globe-pin]:focus-visible::before {
+  opacity: 1;
+  scale: 1;
+}
+
+[data-globe-pin]:hover::after,
+[data-globe-pin]:focus-visible::after {
+  opacity: 1;
+}
+
+[data-globe-pin]:focus-visible {
+  outline: 2px solid var(--color-espresso, #0a0a0a);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-globe-pin]::before {
+    transition:
+      opacity 0.3s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)),
+      scale 0.4s var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+  }
+  [data-globe-pin]::after {
+    transition: opacity 0.25s linear;
+  }
+}
+
+/* Pause and play: a quiet round button on the globe (WCAG 2.2.2); the dots
+   part around it too. Placed by the layout below. */
+[data-globe-toggle] {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--color-cream, #fefbea);
+  color: var(--color-espresso, #3b2a20);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line-strong, #a89c8c),
+    0 6px 16px -10px rgb(59 42 32 / 0.5);
+  cursor: pointer;
+}
+
+[data-globe-toggle]:focus-visible {
+  border-radius: 999px;
+}
+
+@media (hover: hover) {
+  [data-globe-toggle]:hover {
+    background: var(--color-espresso, #3b2a20);
+    color: var(--color-cream, #fefbea);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-globe] {
+    transition: opacity 1.6s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1));
+  }
+
+  [data-globe-tag] {
+    transition: opacity 0.45s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1));
+  }
+
+  [data-globe-toggle] {
+    transition:
+      background-color 0.35s var(--ease-roll, cubic-bezier(0.7, 0, 0.3, 1)),
+      color 0.35s var(--ease-roll, cubic-bezier(0.7, 0, 0.3, 1));
+  }
+}
+
+/* ---------- in the home hero (tyea/TyeaHero.tsx) ---------- */
+
+/*
+ * Phones: a block of its own under the two buttons, centred. Tablets: at the
+ * right, beside the taglines and the mission. Desktop: large, at the top
+ * right beside the wordmark, partly past the screen's right edge, with the
+ * mission and the buttons over its lower left; the dots part around the
+ * words ([data-globe-avoid], globe.ts), so nothing is covered.
+ *
+ * From 48rem it sits under the text, so it never moves anything; on phones
+ * its box is kept from the first paint, so nothing shifts when it arrives.
+ * Without JavaScript ((scripting: enabled) is false) there is no globe and no
+ * gap. Short laptop screens keep the whole hero on the first screen: the
+ * globe sits beside the text there and its size follows the screen height.
+ *
+ * Scrolling: the hero's .fx-hero-out dims the globe with the rest of the
+ * hero but does not lift it (--hero-out: 0%); instead, with a mouse, the
+ * globe drifts a little slower than the page (data-speed="0.88" on
+ * [data-hero-globe-depth], motion/dom/depth.ts, which owns that element's
+ * translate), so the words slide over it. That wrapper has a box only where
+ * the globe sits beside the text; on phones it is display: contents, so the
+ * drift never pushes the globe into the buttons above it.
+ */
+[data-globe-scope] {
+  isolation: isolate;
+  /* the part past the right edge is cut off here, never scrolled to (clip,
+     not hidden: the hero's scroll-linked lift needs the page to scroll) */
+  overflow-x: clip;
+}
+
+[data-globe-scope] > [data-hero-text] {
+  position: relative;
+  z-index: 1;
+}
+
+[data-hero-globe] {
+  display: none;
+  --hero-out: 0%;
+  --hero-out-opacity: 0.3;
+  --hero-out-range: exit 25% exit 100%;
+}
+
+/* Tabbing to the globe or its button shows it whole, never half dimmed. */
+[data-globe-scope] [data-hero-globe]:focus-within {
+  animation: none;
+}
+
+@media (scripting: enabled) {
+  [data-hero-globe] {
+    position: relative;
+    z-index: 0;
+    display: block;
+    width: min(86vw, 24rem);
+    aspect-ratio: 1;
+    margin: 1.75rem auto 0;
+  }
+}
+
+[data-hero-globe-depth] {
+  display: contents;
+}
+
+[data-hero-globe] [data-globe] {
+  width: 100%;
+  height: 100%;
+}
+
+/* The pause button sits on the globe's upper left, just inside its edge. */
+[data-hero-globe] [data-globe-toggle] {
+  top: calc(50% - (50% - 2.25rem) * 0.7071 - 1.375rem);
+  left: calc(50% - (50% - 2.25rem) * 0.7071 - 1.375rem);
+}
+
+@media (width >= 48rem) {
+  [data-globe-scope] {
+    --globe-d: min(42vw, 21rem);
+  }
+
+  [data-hero-globe] {
+    position: absolute;
+    right: calc(var(--globe-d) * -0.14);
+    bottom: -2.5rem;
+    width: var(--globe-d);
+    height: var(--globe-d);
+    margin: 0;
+  }
+
+  [data-hero-globe-depth] {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* The text sits over the globe. Its empty boxes let drags through to it;
+   the words and the links don't. Paragraphs shrink to their words (no
+   visible change: the text is left-aligned), so a short line's box doesn't
+   reach across the globe. Only with the globe there (JavaScript on). */
+@media (scripting: enabled) and (width >= 48rem) {
+  [data-hero-text] {
+    pointer-events: none;
+  }
+
+  [data-hero-text] p {
+    width: fit-content;
+  }
+
+  [data-hero-text] :is(p, h1 > span, [data-magnetic]) {
+    pointer-events: auto;
+  }
+}
+
+/* Tablets: the mission wraps before it reaches far into the globe. */
+@media (scripting: enabled) and (width >= 48rem) and (width < 64rem) {
+  [data-globe-scope] [data-hero-mission] {
+    max-width: min(34rem, 100% + var(--gutter, 1.25rem) - var(--globe-d) * 0.86 - 1rem);
+  }
+}
+
+@media (width >= 64rem) {
+  [data-globe-scope] {
+    --globe-d: min(34vw, 100svh - 13rem, 36rem);
+  }
+
+  [data-hero-globe] {
+    top: 0.5rem;
+    right: calc(var(--globe-d) * -0.2);
+    bottom: auto;
+  }
+}
+
+@media (width >= 80rem) {
+  [data-globe-scope] {
+    --globe-d: min(35vw, 100svh - 12.5rem, 38rem);
+  }
+
+  /* Screens wider than 1920px: the text stops growing (--max-w), and the
+     globe keeps its place beside it instead of following the screen's edge. */
+  [data-hero-globe] {
+    right: max(var(--globe-d) * -0.17, (100% - var(--max-w, 1680px)) / 2 - 7.5rem - var(--globe-d) * 0.17);
+  }
+}
+
+/* Contrast themes (forced colours) recolour the page but not the canvas: the
+   cream disc would stay bright under light text and outlines, so the globe
+   is left out there, as without JavaScript. */
+@media (forced-colors: active) {
+  [data-hero-globe] {
+    display: none;
+  }
+}
+
+/* The close-up view of a place is open (GlobeJourney): the page stays put. */
+html[data-journey] {
+  overflow: hidden;
+}
+
+/* The round cursor (cursor.css) stays under the open view (the top layer),
+   so the view gets the normal cursor back while it is open. Same layer and
+   a higher specificity than the rule that hides it. */
+@layer base {
+  html.fx-has-cursor[data-journey] [data-journey-view],
+  html.fx-has-cursor[data-journey] [data-journey-view] * {
+    cursor: auto !important;
+  }
+
+  html.fx-has-cursor[data-journey] [data-journey-view] :is(a, button),
+  html.fx-has-cursor[data-journey] [data-journey-view] canvas[data-over-pin] {
+    cursor: pointer !important;
+  }
+}
+
+html[data-journey] [data-journey-view] canvas[data-over-pin] {
+  cursor: pointer;
+}
+
+/* A pin was pressed: the globe glides to the middle of the screen
+   (motion/dom/approach.ts); its button and pin rings step aside. Once the
+   close-up view is open, it is the view's globe that shows. */
+html[data-globe-hold] [data-globe-toggle],
+html[data-globe-hold] [data-globe-pins] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease-out;
+}
+
+html[data-journey] [data-hero-globe] {
+  visibility: hidden;
+}
