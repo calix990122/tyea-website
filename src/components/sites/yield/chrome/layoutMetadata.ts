@@ -25,6 +25,9 @@ export const rootMetadata: Metadata = {
   ],
   formatDetection: { telephone: false, email: false, address: false },
   robots: { index: true, follow: true },
+  // Google Search Console ownership check for https://tyea-website.vercel.app/ (URL-prefix property).
+  // Keep it while that property is in use; a custom domain gets its own property and token.
+  verification: { google: "gK-7-HVVE7ePW5QH8vPAZPMXdXZOGP1MhOgWpFIyvUU" },
 };
 
 export const rootViewport: Viewport = {
