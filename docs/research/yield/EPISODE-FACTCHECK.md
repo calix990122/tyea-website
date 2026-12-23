@@ -160,10 +160,10 @@ Checked on 23 Dec 2026 against the v3 subtitle file, chapter list, upload copy, 
 
 - The published YouTube title: the site uses title A from the upload copy. Confirm it matches.
 - The exact publish time, and the six Shorts' YouTube IDs (all `null`, so hidden).
-- Quotes: he approved the video on 21 Dec 2026. Quotes on the site were not part of that question, so `guest.approved` is `false`.
 
 ### Notes
 
 - Runtime 21:16 and all 17 chapter times come from the files for `YIELD_Ep3_full_v3.mp4`.
 - The 1% and 7% figures: Kahn et al. (2021), Energy Economics 104, 105624; world GDP per person by 2100 under slower (0.01 °C a year) and faster (0.04 °C a year) warming.
 - The thumbnail is thumbnail A from Drive.
+- Quotes: he approved the video on 21 Dec 2026, and Calix confirmed on 23 Dec that he agreed to being quoted, so `guest.approved` is `true`.

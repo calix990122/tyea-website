@@ -205,7 +205,7 @@
         "role": { "en": "Associate Professor", "zh": "副教授" },
         "org": { "en": "Department of Economics, National Taiwan University", "zh": "國立臺灣大學經濟學系" },
         "orgShort": { "en": "NTU Economics" },
-        "approved": false
+        "approved": true
       },
       "topics": ["macro", "careers"],
       "cardLine": { "en": "What does climate change have to do with your paycheck? An economist does the math", "zh": "氣候變遷，關我的薪水什麼事？經濟學者算給你看" },

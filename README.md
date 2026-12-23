@@ -261,7 +261,7 @@ To switch analytics off, set the provider to `null` (`{ "provider": null, "domai
 | Analytics (optional) | `site.json` → `analytics` | off |
 | YouTube ID of the EP 1 Short 「被拒絕？最壞也就這樣」 | `yield-episodes.json` → EP 1 `shorts` | `null`: hidden on the site until it is on YouTube |
 | Short in the home page's "At a glance" panel | `yield-episodes.json` → newest episode's `shorts`, `"featured": true` on one Short | Set to EP 2's 「How are you? I'm fine, thank you… 然後呢？」 (`RZoYrfjgGXQ`). EP 3 is now the newest episode and its Shorts have no YouTube IDs yet, so the panel keeps showing EP 2's until you add them; then mark one. Don't feature `RKkQXtpYXkU` until its "Still open" item in `docs/research/yield/EPISODE-FACTCHECK.md` is closed. |
-| Guest sign-off | `yield-episodes.json` → each episode's `guest.approved` | `true` for EP 1 and EP 2: Eric Lin and Daniel Tseng approved their quotes (December 2026), so the quotes show on their episode pages. `false` for EP 3: Ray Yang approved the video (21 December 2026), but was not asked about quotes on the site. For every new guest, keep it `false` until they OK being quoted. The check notes are in `docs/research/yield/EPISODE-FACTCHECK.md`. |
+| Guest sign-off | `yield-episodes.json` → each episode's `guest.approved` | `true` for EP 1, EP 2 and EP 3, so the quotes show on their episode pages. Guests agree to being quoted when Calix invites them (confirmed by Calix, December 2026), so set it to `true` once a new guest has approved the finished video. The check notes are in `docs/research/yield/EPISODE-FACTCHECK.md`. |
 
 ---
 
