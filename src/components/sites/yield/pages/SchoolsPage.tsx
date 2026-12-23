@@ -7,7 +7,6 @@ import { schoolsCopy } from "@/content/copy/schools";
 import { TOPICS } from "@/content/topics";
 import {
   TOPIC_KEYS,
-  episodeHeadline,
   episodeLabel,
   formatRuntime,
   formatTimestamp,
@@ -20,8 +19,8 @@ import { HTML_LANG, ROUTES, localePath, otherLang, type Lang } from "@/lib/i18n"
 import { pageMetadata } from "@/lib/seo";
 import { channel, contactHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { EpisodeHeadline } from "../episode/EpisodeHeadline";
 import { ContactText } from "../ui/ContactText";
-import { WordChunks } from "../home/a/WordChunks";
 import { LitText } from "../inner/LitText";
 import { ClauseLines } from "../inner/ClauseLines";
 import { MaskWords, headerTitle } from "../inner/MaskWords";
@@ -73,12 +72,14 @@ function EpisodeChapters({ ep, lang }: { ep: Episode; lang: Lang }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <p lang={HTML_LANG.zh} className="y-zh font-display text-[1.375rem] leading-snug font-bold break-keep">
-          <WordChunks text={episodeHeadline(ep)} />
+        <p className="font-display text-[1.375rem] leading-snug font-bold">
+          <EpisodeHeadline ep={ep} lang={lang} />
         </p>
-        <p lang={HTML_LANG.en} className="text-[0.9375rem] leading-snug text-muted-ink">
-          <Rich text={ep.title.en} />
-        </p>
+        {lang === "zh" ? (
+          <p lang={HTML_LANG.en} className="text-[0.9375rem] leading-snug text-muted-ink">
+            <Rich text={ep.title.en} />
+          </p>
+        ) : null}
         <p className="pt-1 text-[0.9375rem] font-medium">
           <Rich text={guestLine(ep.guest, lang)} lang={lang} />
         </p>
@@ -365,12 +366,12 @@ export function SchoolsPage({ lang }: { lang: Lang }) {
                             {episodeLabel(ep)}
                           </span>
                           <span className="flex min-w-0 flex-col gap-0.5">
-                            <span lang={HTML_LANG.zh} className="y-zh leading-snug font-medium break-keep">
-                              <WordChunks text={episodeHeadline(ep)} />
-                            </span>
-                            <span lang={HTML_LANG.en} className="text-sm leading-snug text-muted-ink">
-                              <Rich text={ep.title.en} />
-                            </span>
+                            <EpisodeHeadline ep={ep} lang={lang} className="leading-snug font-medium" />
+                            {lang === "zh" ? (
+                              <span lang={HTML_LANG.en} className="text-sm leading-snug text-muted-ink">
+                                <Rich text={ep.title.en} />
+                              </span>
+                            ) : null}
                             <span className="text-sm text-muted-ink">
                               <Rich text={guestLine(ep.guest, lang)} lang={lang} />
                             </span>

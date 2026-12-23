@@ -2,16 +2,16 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { fill, homeBCopy } from "@/content/copy/home-b";
 import { TOPICS } from "@/content/topics";
-import { TOPIC_KEYS, episodeHeadline, episodeLabel, getEpisodes, type Episode, type TopicKey } from "@/lib/episodes";
+import { TOPIC_KEYS, episodeLabel, getEpisodes, type Episode, type TopicKey } from "@/lib/episodes";
 import { HTML_LANG, ROUTES, localePath, otherLang, type Lang } from "@/lib/i18n";
 import { commonCopy } from "@/content/copy/common";
 import { contactHref, hasEmail } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { EpisodeHeadline } from "../episode/EpisodeHeadline";
 import { Rich } from "../inner/Rich";
 import { RevealWords } from "../motion/RevealWords";
 import { ContactText } from "../ui/ContactText";
 import { ArrowRight, ArrowUpRight, Plus } from "../ui/Icons";
-import { WordChunks } from "./a/WordChunks";
 import { ButtonLink, Eyebrow, SmartLink } from "../ui/primitives";
 import styles from "./b/TopicsTable.module.css";
 
@@ -160,15 +160,16 @@ export function TopicsTable({ lang }: { lang: Lang }) {
                                 >
                                   <span className="flex min-w-0 flex-col gap-1">
                                     <span className="y-label text-muted-ink">{episodeLabel(ep)}</span>
-                                    <span
-                                      lang={HTML_LANG.zh}
-                                      className="y-zh font-display text-[1.0625rem] leading-snug font-bold break-keep decoration-1 underline-offset-4 group-hover/ep:underline"
-                                    >
-                                      <WordChunks text={episodeHeadline(ep)} />
-                                    </span>
-                                    <span lang={HTML_LANG.en} className="text-sm leading-snug text-muted-ink">
-                                      <Rich text={ep.title.en} />
-                                    </span>
+                                    <EpisodeHeadline
+                                      ep={ep}
+                                      lang={lang}
+                                      className="font-display text-[1.0625rem] leading-snug font-bold decoration-1 underline-offset-4 group-hover/ep:underline"
+                                    />
+                                    {lang === "zh" ? (
+                                      <span lang={HTML_LANG.en} className="text-sm leading-snug text-muted-ink">
+                                        <Rich text={ep.title.en} />
+                                      </span>
+                                    ) : null}
                                   </span>
                                   <ArrowRight size={18} className="y-arrow mt-5 shrink-0" />
                                 </Link>

@@ -3,7 +3,6 @@ import { commonCopy } from "@/content/copy/common";
 import { episodesCopy } from "@/content/copy/episodes";
 import { TOPICS } from "@/content/topics";
 import {
-  episodeHeadline,
   episodeLabel,
   episodeThumbnail,
   formatDate,
@@ -13,15 +12,15 @@ import {
 import { HTML_LANG, ROUTES, localePath, type Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { WordChunks } from "../home/a/WordChunks";
+import { EpisodeHeadline } from "./EpisodeHeadline";
 import { joinZh } from "../inner/guestLine";
 import { Rich } from "../inner/Rich";
 import { ArrowRight } from "../ui/Icons";
 import card from "./card.module.css";
 
 /**
- * Episode card: 16:9 thumbnail with EP chip, date · runtime, the original
- * 繁中 title with the English working title underneath (both languages),
+ * Episode card: 16:9 thumbnail with EP chip, date · runtime, the title in
+ * the page's language (繁中 pages add the English title underneath),
  * guest + role, topic tags. The whole card is one link (to the episode page).
  *
  * Motion, on hover (src/app/motion.css and card.module.css): the picture
@@ -107,15 +106,15 @@ export function EpisodeCard({
             href={href}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-espresso"
           >
-            {/* Never clamped: the original title always shows in full, wrapping only between words. */}
-            <span lang={HTML_LANG.zh} className={cn("y-zh fx-underline break-keep", card.title)}>
-              <WordChunks text={episodeHeadline(ep)} />
-            </span>
+            {/* Never clamped: the title always shows in full. */}
+            <EpisodeHeadline ep={ep} lang={lang} className={cn("fx-underline", card.title)} />
           </Link>
         </Heading>
-        <p lang={HTML_LANG.en} className="line-clamp-2 text-[0.9375rem] leading-snug text-muted-ink md:line-clamp-none">
-          <Rich text={ep.title.en} />
-        </p>
+        {lang === "zh" ? (
+          <p lang={HTML_LANG.en} className="line-clamp-2 text-[0.9375rem] leading-snug text-muted-ink md:line-clamp-none">
+            <Rich text={ep.title.en} />
+          </p>
+        ) : null}
         <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-2 text-[0.9375rem]">
           <span className="font-semibold">
             {ep.guest.name[lang]}{" "}

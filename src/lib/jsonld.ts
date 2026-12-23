@@ -132,8 +132,8 @@ export function videoJsonLd(ep: Episode, lang: Lang): Json {
   return {
     "@type": "VideoObject",
     "@id": `${absoluteUrl(localePath("en", ROUTES.episode(ep.slug)))}#video`,
-    name: ep.title.zh,
-    alternateName: ep.title.en,
+    name: ep.title[lang],
+    alternateName: ep.title[lang === "zh" ? "en" : "zh"],
     description: ep.summary[lang],
     thumbnailUrl: [episodeShareImage(ep), `https://i.ytimg.com/vi/${ep.youtubeId}/maxresdefault.jpg`],
     ...(ep.publishedAt ? { uploadDate: uploadDate(ep.publishedAt, ep.publishedTime) } : {}),

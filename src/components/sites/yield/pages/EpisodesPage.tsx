@@ -5,7 +5,6 @@ import { episodesCopy } from "@/content/copy/episodes";
 import { TOPICS } from "@/content/topics";
 import {
   TOPIC_KEYS,
-  episodeHeadline,
   episodeLabel,
   getAllShorts,
   getComingSoonNumber,
@@ -16,12 +15,12 @@ import { jsonLdScript, organizationJsonLd, seriesJsonLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { EpisodeHeadline } from "../episode/EpisodeHeadline";
 import { ComingSoonCard, EpisodeCard } from "../episode/EpisodeCard";
 import { EpisodeIndex, type IndexFilter, type IndexItem } from "../episodes/EpisodeIndex";
 import { FollowCard } from "../episodes/FollowCard";
 import { ShortsGrid, publishedShorts } from "../episodes/ShortsGrid";
 import styles from "../episodes/episodes.module.css";
-import { WordChunks } from "../home/a/WordChunks";
 import { Rich } from "../inner/Rich";
 import { ClosingCta } from "../sections/ClosingCta";
 import { ArrowRight } from "../ui/Icons";
@@ -137,14 +136,14 @@ export function EpisodesPage({ lang }: { lang: Lang }) {
                         <Link href={localePath(lang, ROUTES.episode(ep.slug))} className="group/ep flex flex-col gap-2">
                           <span className="y-label text-muted-ink">{episodeLabel(ep)}</span>
                           <span className="font-display text-[clamp(1.125rem,1rem+0.4vw,1.3125rem)] leading-snug font-bold">
-                            <span lang={HTML_LANG.zh} className="y-zh fx-underline break-keep">
-                              <WordChunks text={episodeHeadline(ep)} />
-                            </span>
+                            <EpisodeHeadline ep={ep} lang={lang} className="fx-underline" />
                             <ArrowRight size={20} className="y-arrow ml-2 inline-block align-[-0.2em]" />
                           </span>
-                          <span lang={HTML_LANG.en} className="text-[0.9375rem] leading-snug font-normal text-muted-ink">
-                            <Rich text={ep.title.en} />
-                          </span>
+                          {lang === "zh" ? (
+                            <span lang={HTML_LANG.en} className="text-[0.9375rem] leading-snug font-normal text-muted-ink">
+                              <Rich text={ep.title.en} />
+                            </span>
+                          ) : null}
                         </Link>
                       </h3>
                       <p className="y-label shrink-0 text-muted-ink sm:pt-px">{c.shortCount(count)}</p>

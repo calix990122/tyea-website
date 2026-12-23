@@ -25,6 +25,7 @@ import { jsonLdScript, organizationJsonLd, seriesJsonLd, videoJsonLd } from "@/l
 import { pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { WordChunks } from "../home/a/WordChunks";
 import { SeekLink } from "../episode/SeekLink";
 import { YouTubePlayer } from "../episode/YouTubePlayer";
 import { EpisodeNav } from "../episodes/EpisodeNav";
@@ -141,17 +142,24 @@ export function EpisodePage({ lang, slug }: { lang: Lang; slug: string }) {
         <div className={cn("fx-hero-out grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-x-[var(--gutter)]", styles.heroOut)}>
           <div className={cn(styles.headIn, "flex flex-col gap-6 lg:col-span-8")}>
             <Eyebrow items={eyebrow} className="text-muted-ink" />
+            {/* The title in the page's language, then the other one (the 繁中 one is what YouTube shows). */}
             <h1
-              lang={HTML_LANG.zh}
+              lang={HTML_LANG[lang]}
               className={cn(
                 styles.headTitle,
-                "y-h1 y-zh max-w-[24ch] text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-[1.16] tracking-[-0.01em] break-keep",
+                "y-h1",
+                lang === "zh"
+                  ? "y-zh max-w-[24ch] text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-[1.16] tracking-[-0.01em] break-keep"
+                  : "max-w-[26ch] text-[clamp(1.875rem,1.2rem+2.4vw,3.25rem)] leading-[1.1] text-pretty",
               )}
             >
-              <RevealWords text={episodeHeadline(ep)} />
+              <RevealWords text={lang === "zh" ? episodeHeadline(ep) : ep.title.en} />
             </h1>
-            <p lang={HTML_LANG.en} className="y-lead max-w-[46rem] text-muted-ink">
-              <Rich text={ep.title.en} />
+            <p
+              lang={HTML_LANG[other]}
+              className={cn("y-lead max-w-[46rem] text-muted-ink", lang === "en" && "y-zh break-keep")}
+            >
+              {lang === "zh" ? <Rich text={ep.title.en} /> : <WordChunks text={episodeHeadline(ep)} />}
             </p>
           </div>
           <div

@@ -109,7 +109,7 @@ export interface Episode {
   duration: string;
   /** The language spoken in the video: "zh" (Mandarin, the default) or "en". */
   language: Lang;
-  /** Original 繁中 YouTube title (shown on both language versions) + English working title. */
+  /** Original 繁中 YouTube title (繁中 pages) + English title (English pages; also under the 繁中 one). */
   title: { zh: string; en: string };
   guest: EpisodeGuest;
   topics: TopicKey[];

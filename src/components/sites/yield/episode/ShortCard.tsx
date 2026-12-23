@@ -66,7 +66,6 @@ export function ShortCard({
   className?: string;
 }) {
   const img = shortThumbnail(short.youtubeId);
-  const other = lang === "zh" ? "en" : "zh";
   const c = episodesCopy[lang].episode.card;
   return (
     <a
@@ -112,12 +111,14 @@ export function ShortCard({
           underline
           className="font-display text-[1.0625rem] leading-snug font-bold"
         />
-        <ShortTitle
-          short={short}
-          titleLang={other}
-          pageLang={lang}
-          className={cn("text-sm leading-snug", tone === "dark" ? "text-muted-cream" : "text-muted-ink")}
-        />
+        {lang === "zh" ? (
+          <ShortTitle
+            short={short}
+            titleLang="en"
+            pageLang={lang}
+            className={cn("text-sm leading-snug", tone === "dark" ? "text-muted-cream" : "text-muted-ink")}
+          />
+        ) : null}
       </span>
       <span className="sr-only">{c.opensOnYouTube}</span>
     </a>

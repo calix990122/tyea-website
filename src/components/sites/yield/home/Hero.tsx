@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 import { commonCopy } from "@/content/copy/common";
 import { homeACopy } from "@/content/copy/home-a";
 import {
-  episodeHeadline,
   episodeLabel,
   episodeThumbnail,
   formatDate,
@@ -13,6 +12,7 @@ import {
 import { HTML_LANG, ROUTES, localePath, otherLang, type Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { EpisodeHeadline } from "../episode/EpisodeHeadline";
 import { ArrowRight } from "../ui/Icons";
 import { CardCta, Eyebrow, RollText } from "../ui/primitives";
 import { joinZh } from "../inner/guestLine";
@@ -212,24 +212,24 @@ export function HomeHero({ lang }: { lang: Lang }) {
                   ]}
                   className="text-muted-ink"
                 />
-                <p className={cn("y-h3 leading-[1.3] break-keep", styles.headline)}>
+                <p className={cn("y-h3 leading-[1.3]", styles.headline)}>
                   {/* The whole picture is clickable (::after); keyboard users reach the same page through the CTA card. */}
                   <Link
                     href={latestHref}
                     tabIndex={-1}
                     className="after:absolute after:inset-0 after:content-['']"
                   >
-                    <span lang={HTML_LANG.zh} className="y-zh">
-                      <WordChunks text={episodeHeadline(latest)} />
-                    </span>
+                    <EpisodeHeadline ep={latest} lang={lang} />
                   </Link>
                 </p>
-                <p
-                  lang={HTML_LANG.en}
-                  className={cn("text-[0.9375rem] leading-snug text-muted-ink", styles.enTitle)}
-                >
-                  <Rich text={latest.title.en} />
-                </p>
+                {lang === "zh" ? (
+                  <p
+                    lang={HTML_LANG.en}
+                    className={cn("text-[0.9375rem] leading-snug text-muted-ink", styles.enTitle)}
+                  >
+                    <Rich text={latest.title.en} />
+                  </p>
+                ) : null}
                 <p className={cn("flex flex-wrap items-baseline gap-x-2 text-[0.9375rem] leading-snug", styles.guest)}>
                   <span className="font-semibold">
                     {lang === "zh" ? (

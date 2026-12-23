@@ -2,7 +2,6 @@ import type { CSSProperties, ReactNode } from "react";
 import { commonCopy } from "@/content/copy/common";
 import { episodesCopy } from "@/content/copy/episodes";
 import {
-  episodeHeadline,
   episodeLabel,
   getAdjacentEpisodes,
   getComingSoonNumber,
@@ -11,7 +10,7 @@ import {
 import { HTML_LANG, ROUTES, localePath, type Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { WordChunks } from "../home/a/WordChunks";
+import { EpisodeHeadline } from "../episode/EpisodeHeadline";
 import { Rich } from "../inner/Rich";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "../ui/Icons";
 import { SmartLink } from "../ui/primitives";
@@ -54,7 +53,7 @@ export function EpisodeNav({ ep, lang }: { ep: Episode; lang: Lang }) {
               direction="back"
               tone="light"
               label={c.previous(episodeLabel(prev))}
-              title={<EpisodeTitles ep={prev} />}
+              title={<EpisodeTitles ep={prev} lang={lang} />}
               cursorLabel={watch}
             />
           ) : (
@@ -80,7 +79,7 @@ export function EpisodeNav({ ep, lang }: { ep: Episode; lang: Lang }) {
               direction="forward"
               tone="dark"
               label={c.next(episodeLabel(next))}
-              title={<EpisodeTitles ep={next} />}
+              title={<EpisodeTitles ep={next} lang={lang} />}
               cursorLabel={watch}
             />
           ) : upcoming ? (
@@ -107,16 +106,16 @@ export function EpisodeNav({ ep, lang }: { ep: Episode; lang: Lang }) {
   );
 }
 
-/** The original 繁中 title (both language versions show it) with the English title under it. */
-function EpisodeTitles({ ep }: { ep: Pick<Episode, "title"> }) {
+/** The title in the page's language; 繁中 pages add the English title under it. */
+function EpisodeTitles({ ep, lang }: { ep: Pick<Episode, "title">; lang: Lang }) {
   return (
     <>
-      <span lang={HTML_LANG.zh} className="y-zh block break-keep">
-        <WordChunks text={episodeHeadline(ep)} />
-      </span>
-      <span lang={HTML_LANG.en} className="mt-2 line-clamp-2 block font-sans text-sm leading-snug font-normal tracking-normal opacity-75">
-        <Rich text={ep.title.en} />
-      </span>
+      <EpisodeHeadline ep={ep} lang={lang} className="block" />
+      {lang === "zh" ? (
+        <span lang={HTML_LANG.en} className="mt-2 line-clamp-2 block font-sans text-sm leading-snug font-normal tracking-normal opacity-75">
+          <Rich text={ep.title.en} />
+        </span>
+      ) : null}
     </>
   );
 }

@@ -57,8 +57,8 @@ The thumbnail and the Shorts covers are downloaded automatically when the site b
 | `youtubeId` | The 11 characters after `youtu.be/` or `watch?v=` | `"foA_4WcotL8"` |
 | `publishedAt` | YouTube publish date, `YYYY-MM-DD`. Use `null` to hide the episode until it is public. | `"2026-10-26"` |
 | `duration` | Video length as YouTube shows it | `"18:15"` |
-| `title.zh` | The 繁中 YouTube title exactly as published. It is shown on both language versions. | `"念對科系就穩了？…《YIELD》EP 2"` |
-| `title.en` | The English working title, shown under the 繁中 title | |
+| `title.zh` | The 繁中 YouTube title exactly as published. It is the title on the 繁中 pages, and a small line under the English title on the English episode page. | `"念對科系就穩了？…《YIELD》EP 2"` |
+| `title.en` | The title in English: the headline on the English pages, and a small line under the 繁中 title on the 繁中 pages | |
 | `guest.name` / `.role` / `.org` | `en` and `zh` for each. **Only titles the guest has approved.** No company-size or "largest" claims. | `"President & General Manager"` / `"總裁兼總經理"` |
 | `topics` | 1–3 of: `investing`, `real-estate`, `careers`, `budgeting`, `entrepreneurship`, `behavioural`, `macro`, `fintech`, `consumer`, `sports-ent` | `["careers", "investing"]` |
 | `cardLine` | One short line for cards (`en` + `zh`) | |
