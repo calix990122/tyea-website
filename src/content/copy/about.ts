@@ -101,7 +101,7 @@ export const aboutCopy: Record<Lang, AboutCopy> = {
         },
         {
           title: "English and 繁中 subtitles",
-          body: "Every episode carries burned-in English and Traditional Chinese subtitles, whatever language the guest speaks. EP 1 and EP 2 were recorded in Mandarin.",
+          body: "Every episode carries burned-in English and Traditional Chinese subtitles, whatever language the guest speaks. EP 1, EP 2 and EP 3 were recorded in Mandarin.",
         },
         {
           title: "A speaker mix we are aiming for",
@@ -204,7 +204,7 @@ export const aboutCopy: Record<Lang, AboutCopy> = {
         },
         {
           title: "中英雙語字幕",
-          body: "不論來賓說哪一種語言，每一集都有內嵌的中英雙語字幕。EP 1 和 EP 2 都以華語錄製。",
+          body: "不論來賓說哪一種語言，每一集都有內嵌的中英雙語字幕。EP 1、EP 2 和 EP 3 都以華語錄製。",
         },
         {
           title: "我們期望的來賓組成",

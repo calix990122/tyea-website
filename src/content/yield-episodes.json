@@ -188,6 +188,103 @@
         },
         { "youtubeId": "RKkQXtpYXkU", "title": { "zh": "如果只能給 16 歲的自己一句話…", "en": "If you could tell your 16-year-old self just one thing…" } }
       ]
+    },
+    {
+      "number": 3,
+      "slug": "ep3-ray-yang-climate-economics",
+      "youtubeId": "rvtS2yKEklY",
+      "publishedAt": "2026-12-23",
+      "recordedAt": "2026-12-20",
+      "duration": "21:16",
+      "title": {
+        "zh": "氣候變遷，關我的薪水什麼事？經濟學者用 174 國的資料算給你看 ft. 臺大經濟系副教授 楊睿中《YIELD》EP 3",
+        "en": "What does climate change have to do with your paycheck? An economist works it out with data from 174 countries."
+      },
+      "guest": {
+        "name": { "en": "Ray Yang", "zh": "楊睿中" },
+        "role": { "en": "Associate Professor", "zh": "副教授" },
+        "org": { "en": "Department of Economics, National Taiwan University", "zh": "國立臺灣大學經濟學系" },
+        "orgShort": { "en": "NTU Economics" },
+        "approved": false
+      },
+      "topics": ["macro", "careers"],
+      "cardLine": { "en": "What does climate change have to do with your paycheck? An economist does the math", "zh": "氣候變遷，關我的薪水什麼事？經濟學者算給你看" },
+      "summary": {
+        "en": "Ray Yang, Associate Professor of Economics at National Taiwan University, studies how climate change affects economic growth, using data from 174 countries. He explains why two things happening one after the other doesn't prove that one caused the other, why a warmer climate isn't simply good news for cold countries, and why the speed of change matters as much as the heat. He also gives his view on Taiwan's carbon fee, talks about running marathons, and tells 16-year-olds that not knowing what you want to do yet is completely fine.",
+        "zh": "國立臺灣大學經濟學系副教授楊睿中，用 174 個國家的資料研究氣候變遷怎麼影響經濟成長。這一集他說明為什麼兩件事先後發生不代表有因果關係、為什麼變溫暖對冷的國家不一定是好事，以及為什麼改變的速度和溫度一樣重要。他也談到自己對台灣碳費的看法、跑馬拉松這件事，並告訴 16 歲的你：還不知道自己要做什麼，一點關係也沒有。"
+      },
+      "seoDescription": {
+        "en": "NTU economist Ray Yang on what climate change could mean for incomes and prices, why the speed of warming matters, and what a carbon fee is for.",
+        "zh": "台大經濟系副教授楊睿中，談氣候變遷怎麼影響收入與物價、為什麼暖化的速度很重要、碳費的用意，以及想對 16 歲的你說的一句話。"
+      },
+      "takeaways": [
+        {
+          "t": 149,
+          "en": "Yang's warning about cause and effect: people carry umbrellas and ten minutes later it rains, but the umbrellas didn't cause the rain; people had checked the forecast. He asks the same question about top schools and high-paying jobs. Graduates may earn more because they were already good at exams and quick to learn, not because of the school's name.",
+          "zh": "楊睿中提醒大家分清楚因果：路上很多人帶傘，十分鐘後下雨了，但不是帶傘造成下雨，而是大家看了氣象預報。他用同樣的問題看名校和高薪：畢業生薪水比較高，可能是因為他們本來就聰明、很會考試，不一定是因為學校。"
+        },
+        {
+          "t": 501,
+          "en": "How his team measures the effect: they compare each country with its own past, not hot countries with cold ones. Buildings, laws and habits were all built around a country's usual climate, so what matters is how far a year's temperature moves away from that “historical norm”, and whether growth that year was above or below its usual level.",
+          "zh": "他們怎麼量出影響：拿每個國家跟自己的過去比，而不是拿熱的國家跟冷的國家比。一個國家的建設、法規和文化，都是因應原本的環境設計的，所以重點是這一年的氣溫偏離「歷史常態」多少，再看當年的經濟成長比過去高還是低。"
+        },
+        {
+          "t": 723,
+          "en": "Yang names two ways to respond to climate change: mitigation (slowing it down, for example by cutting CO₂) and adaptation (adjusting to it, for example with higher sea walls). Adapting takes time, which is why the speed of change matters. Even if cutting carbon can't bring the old climate back, he says, it can buy us time.",
+          "zh": "楊睿中說明因應氣候變遷的兩個概念：減緩（例如減少排放二氧化碳）和適應（例如把堤防蓋高）。適應需要時間，所以改變的速度很重要。他說，就算減碳沒辦法讓氣候回到原本的樣子，至少可以幫我們爭取時間。"
+        },
+        {
+          "t": 836,
+          "en": "In the study Yang co-wrote, slower warming costs the world economy about 1% of GDP per person by 2100, and faster warming about 7%. To make 7% feel concrete, he turns it into a paycheck: on NT$50,000 a month, it would be NT$3,500 less every month. That is an illustration of the size, not a forecast of anyone's salary.",
+          "zh": "在楊睿中共同發表的研究裡，到 2100 年，升溫較慢時全球人均 GDP 大約少 1%，升溫較快時大約少 7%。他把 7% 換算成薪水，讓人比較有感覺：月薪 5 萬元，就是每個月少 3,500 元。這是說明幅度的例子，不是對個人薪資的預測。"
+        },
+        {
+          "t": 1140,
+          "en": "Yang's message to 16-year-olds: the secret of college is that nobody knows what they want to do, so if you don't know yet, that's completely fine. While you explore, notice what feels easy to you, because that is often your strength. And keep something you do only because you love it, which is where the word “amateur” comes from.",
+          "zh": "楊睿中想對 16 歲的你說：大學的秘密就是大家都不知道自己想要做什麼，所以還不知道，一點關係也沒有。摸索的時候，留意那些你覺得很容易的事，那常常就是你的長處。也要留一件純粹因為喜歡而做的事，amateur 這個字的原意就是「愛好者」。"
+        }
+      ],
+      "quotes": [
+        { "t": 1192, "en": "What feels easy to you is your strength.", "zh": "你覺得容易的事情，就是你的長處" },
+        { "t": 1198, "en": "Remember to really live.", "zh": "記得好好活著" },
+        { "t": 1231, "en": "An amateur is someone who loves.", "zh": "amateur，就是愛好者" }
+      ],
+      "chapters": [
+        { "t": 0, "zh": "本集精華", "en": "Highlights" },
+        { "t": 23, "zh": "YIELD 開場", "en": "Opening" },
+        { "t": 43, "zh": "主題與來賓介紹", "en": "Meet Prof. Ray Yang" },
+        { "t": 141, "zh": "計量經濟，為什麼能讓結論更可靠？", "en": "Why does econometrics make conclusions more reliable?" },
+        { "t": 234, "zh": "跑馬拉松跟做研究，有什麼共通點？", "en": "What do marathons and research have in common?" },
+        { "t": 325, "zh": "為什麼經濟學家，也要研究氣候變遷？", "en": "Why do economists study climate change?" },
+        { "t": 493, "zh": "怎麼量出，氣候變遷對經濟的影響？", "en": "How do you measure its effect on the economy?" },
+        { "t": 609, "zh": "變溫暖，對冷的國家不是比較好嗎？", "en": "Isn't warming good for cold countries?" },
+        { "t": 680, "zh": "臺灣已經很熱了，再變熱會怎樣？", "en": "Taiwan is already hot. What if it gets hotter?" },
+        { "t": 717, "zh": "重點是改變的速度？", "en": "Is the speed of change what matters?" },
+        { "t": 825, "zh": "會怎麼影響我們的收入、物價？", "en": "How will it affect our income and prices?" },
+        { "t": 922, "zh": "臺灣要特別注意哪些風險？", "en": "Which risks should Taiwan watch?" },
+        { "t": 972, "zh": "碳費：是成本，還是機會？", "en": "Carbon fee: a cost or an opportunity?" },
+        { "t": 1084, "zh": "推薦高中生看哪一本經濟學的書？", "en": "One economics book for high schoolers?" },
+        { "t": 1140, "zh": "對 16 歲說一句話？", "en": "One sentence for a 16-year-old?" },
+        { "t": 1200, "zh": "amateur：找到自己的愛好", "en": "Amateur: find what you love" },
+        { "t": 1247, "zh": "結語", "en": "Wrap-up" }
+      ],
+      "shorts": [
+        { "youtubeId": null, "title": { "zh": "月薪 5 萬，為什麼可能每月少賺 3,500？", "en": "On NT$50,000 a month, why might you earn NT$3,500 less?" } },
+        { "youtubeId": null, "title": { "zh": "還不知道自己想做什麼？教授：一點關係也沒有", "en": "Don't know what you want to do yet? A professor says that's fine" } },
+        { "youtubeId": null, "title": { "zh": "收了碳費，房價會漲嗎？經濟學者算給你看", "en": "Will a carbon fee push up housing prices? An economist does the math" } },
+        { "youtubeId": null, "title": { "zh": "讀名校就能進台積電？你可能搞錯因果了", "en": "Does a top school get you into TSMC? You may have cause and effect mixed up" } },
+        { "youtubeId": null, "title": { "zh": "諾貝爾獎得主，下班都在做什麼？", "en": "What did a Nobel laureate do after work?" } },
+        { "youtubeId": null, "title": { "zh": "「業餘」的原意，其實是「愛」", "en": "“Amateur” originally meant love" } }
+      ],
+      "sources": [
+        {
+          "label": {
+            "en": "174 countries, and about 1% or 7% of world GDP per person by 2100 under slower or faster warming: Kahn, Mohaddes, Ng, Pesaran, Raissi and Yang (2021), “Long-term macroeconomic effects of climate change: A cross-country analysis”, Energy Economics 104, 105624 (link: NBER working paper version)",
+            "zh": "174 國，以及到 2100 年全球人均 GDP 在升溫較慢或較快時約少 1% 或 7%：Kahn, Mohaddes, Ng, Pesaran, Raissi and Yang（2021）, “Long-term macroeconomic effects of climate change: A cross-country analysis”, Energy Economics 104, 105624（連結為 NBER 工作論文版本）"
+          },
+          "url": "https://www.nber.org/papers/w26167"
+        }
+      ]
     }
   ]
 }

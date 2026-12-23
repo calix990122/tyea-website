@@ -155,7 +155,7 @@ export const guestsCopy: Record<Lang, GuestsCopy> = {
         },
         {
           q: "What language is it in?",
-          a: "Every episode has burned-in English and Traditional Chinese subtitles, whatever language the guest speaks, so students can follow either way. EP 1 and EP 2 were recorded in Mandarin.",
+          a: "Every episode has burned-in English and Traditional Chinese subtitles, whatever language the guest speaks, so students can follow either way. EP 1, EP 2 and EP 3 were recorded in Mandarin.",
         },
         {
           q: "Who watches?",
@@ -274,7 +274,7 @@ export const guestsCopy: Record<Lang, GuestsCopy> = {
         },
         {
           q: "節目用什麼語言？",
-          a: "不論來賓說哪一種語言，每一集都有內嵌的中英雙語字幕，學生用哪一種語言都看得懂。EP 1 和 EP 2 都以華語錄製。",
+          a: "不論來賓說哪一種語言，每一集都有內嵌的中英雙語字幕，學生用哪一種語言都看得懂。EP 1、EP 2 和 EP 3 都以華語錄製。",
         },
         {
           q: "誰會看這個節目？",

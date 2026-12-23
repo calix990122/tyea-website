@@ -7,7 +7,6 @@ import {
   episodeLabel,
   getAllShorts,
   getEpisodes,
-  getLatestEpisode,
   shortThumbnail,
   youtubeShortUrl,
   type Short,
@@ -29,7 +28,8 @@ type Fact = GlanceStatCopy & { accent?: boolean };
 type YouTubeShort = Short & { youtubeId: string };
 
 /**
- * The Short in the tall panel: the latest episode's Short marked
+ * The Short in the tall panel, from the newest episode that has one on YouTube
+ * (a new episode's Shorts go up later than the episode): its Short marked
  * `"featured": true` in yield-episodes.json, otherwise its first Short on YouTube.
  * Which Short to feature is an editorial call (some are still being
  * fact-checked), so it is made in the data, never here.
@@ -49,8 +49,8 @@ function featuredShort(shorts: Short[]): YouTubeShort | undefined {
  */
 export function Glance({ lang }: { lang: Lang }) {
   const c = homeACopy[lang].glance;
-  const latest = getLatestEpisode();
-  const short = latest ? featuredShort(latest.shorts) : undefined;
+  const episode = getEpisodes().find((ep) => featuredShort(ep.shorts));
+  const short = episode ? featuredShort(episode.shorts) : undefined;
   const cover = short ? shortThumbnail(short.youtubeId) : null;
 
   const facts: Fact[] = [
@@ -82,7 +82,7 @@ export function Glance({ lang }: { lang: Lang }) {
         {/* Left: the tall picture (reference lab photo), spanning both rows from md.
             It opens from a rounded inset as it arrives (clip) while the cover settles from a zoom. */}
         <div className="mt-5 md:col-span-5 md:col-start-1 md:row-span-2 md:row-start-1 md:mt-0 lg:col-span-4">
-          {latest && short && cover ? (
+          {episode && short && cover ? (
             <SmartLink
               href={youtubeShortUrl(short.youtubeId)}
               newTabLabel={commonCopy[lang].opensInNewTab}
@@ -122,7 +122,7 @@ export function Glance({ lang }: { lang: Lang }) {
                   {lang === "zh" ? "：" : ": "}
                 </span>
                 <span className="y-label text-muted-ink">
-                  {episodeLabel(latest)} · {c.shortWord}
+                  {episodeLabel(episode)} · {c.shortWord}
                 </span>
                 <span lang={HTML_LANG[lang]} className="text-[0.9375rem] leading-snug text-pretty">
                   {/* An English phrase in a 繁中 title keeps lang="en" (as on the Short cards). */}

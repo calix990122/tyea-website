@@ -1,4 +1,4 @@
-# Episode fact-check (EP1, EP2)
+# Episode fact-check (EP1, EP2, EP3)
 
 Checked on 10 Dec 2026 against the burned-in subtitle files (.srt) in the YIELD Drive folders, the upload checklists and edit notes, and the live YouTube pages. The site copy in `src/content/yield-episodes.json` comes from this check.
 
@@ -142,3 +142,28 @@ Duration evidence: The live YouTube watch page (checked 10 Dec 2026) gives the l
 - `RZoYrfjgGXQ` How are you? I'm fine, thank you… 然後呢？ / How are you? I'm fine, thank you… and then what?. reel5, dated 27 Nov 2026 on YouTube. From ch06 (06:55–08:25): English and small talk at a multinational. The live title ends with a half-width "?"; titleZh keeps the brief's full-width 「？」.
 - `RKkQXtpYXkU` 如果只能給 16 歲的自己一句話… / If you could tell your 16-year-old self just one thing…. reel6, dated 27 Nov 2026 on YouTube. From ch11 (14:45): "Don't phase out. Don't burn out." reel6 was re-rendered for v6 (26 Oct) to fix the old "fade out" wording. The only reel6 in Drive is that render (modified 26 Oct; the old "v5 fade-out wording (old)/" folder isn't in Drive), and the Short's description uses the phase-out wording. I couldn't watch the upload to confirm its burned-in subtitles.
 - `rGtr3YvYwlE` 55 歲生日，他去吃巴菲特的牛排 / For his 55th birthday, he had a Buffett-inspired steak lunch. reel4, dated 27 Nov 2026 on YouTube. From ch08 (10:34–11:15): the two birthday gifts he gave himself (a steak lunch and a Joe Hisaishi concert) and why he envies Buffett and Hisaishi for still loving their work. 55 is his own figure; keep it only in this title. He calls the restaurant 「95 歲巴菲特的牛排館」 and names it as Smith & Wollensky, but doesn't say which branch or city. Buffett doesn't own it, so don't call it Buffett's steakhouse or Buffett's lunch spot in site copy.
+
+## EP3 · 楊睿中 Ray Yang, 國立臺灣大學經濟學系
+
+Checked on 23 Dec 2026 against the v3 subtitle file, chapter list, upload copy, edit notes and credits in the EP3 Drive folder. The YouTube page itself could not be opened from the build session.
+
+### Do not use
+
+- Any claim that Taiwan's carbon fee is the lowest, or second lowest, in the world. The sentence was cut from v3 because it did not match published figures.
+- NT$3,500 a month as a forecast of anyone's pay. It is 7% of NT$50,000, an example of the size.
+- "Construction is about 10% of housing prices" and "maybe 1%" (16:42-16:52) as facts. They are his spoken estimates, not sourced.
+- The Pakistan rainfall details (06:45-07:06) and the 2026 European heat deaths as site figures. The on-screen 50,000+ is a model estimate for 854 urban areas (Grist, 22 Oct 2026).
+- Anything framed as investment advice. He declined the investing questions.
+- "Professor" as his title in guest lines: the approved title is 副教授 / Associate Professor.
+
+### Still open
+
+- The published YouTube title: the site uses title A from the upload copy. Confirm it matches.
+- The exact publish time, and the six Shorts' YouTube IDs (all `null`, so hidden).
+- Quotes: he approved the video on 21 Dec 2026. Quotes on the site were not part of that question, so `guest.approved` is `false`.
+
+### Notes
+
+- Runtime 21:16 and all 17 chapter times come from the files for `YIELD_Ep3_full_v3.mp4`.
+- The 1% and 7% figures: Kahn et al. (2021), Energy Economics 104, 105624; world GDP per person by 2100 under slower (0.01 °C a year) and faster (0.04 °C a year) warming.
+- The thumbnail is thumbnail A from Drive.
