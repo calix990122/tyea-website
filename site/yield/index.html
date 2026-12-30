@@ -371,10 +371,16 @@ dialog.wideplay{max-width:min(96vw,1100px)}dialog.wideplay video{height:auto;wid
 .say p::after{content:"";display:inline-block;width:.8em;height:1em;background:var(--gold);margin-left:.2em;vertical-align:-.1em;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .big{position:relative;background:none;border:0;padding:0;cursor:pointer;color:var(--gold);font:400 clamp(.8rem,1.15vw,1rem)/1.6 var(--px);display:grid;justify-items:center;gap:1.1rem;justify-self:center}
-.big img{width:clamp(150px,23vw,312px);height:auto;image-rendering:pixelated;animation:bob 1.6s steps(6) infinite alternate;filter:drop-shadow(10px 10px 0 rgb(0 0 0/.4))}
+/* the piggy bank is 64 x 46 pixels and the coin 26 x 27; --u is one of those pixels. .drop ends at the slot, so the coin vanishes into it */
+.bank{--u:4px;display:block;position:relative;width:calc(var(--u)*64);height:calc(var(--u)*76)}
+.bank img{position:absolute;image-rendering:pixelated;height:auto}
+.pig{left:0;bottom:0;width:100%;transform-origin:50% 100%;filter:drop-shadow(var(--u) var(--u) 0 rgb(0 0 0/.4))}
+.drop{position:absolute;left:0;right:0;top:calc(var(--u)*-14);height:calc(var(--u)*51);overflow:hidden}
+.drop img{left:calc(var(--u)*22);top:calc(var(--u)*14);width:calc(var(--u)*26);animation:hover8 .9s steps(3) infinite alternate}
+@keyframes hover8{to{transform:translateY(calc(var(--u)*-3))}}
 @keyframes bob{to{transform:translateY(-18px)}}
-.big:hover{color:#fff1e8}.big:active img{animation:none;transform:translateY(10px)}
-.bitty{position:absolute;width:14px;height:14px;background:var(--gold);box-shadow:inset -4px -4px 0 #ffa300;pointer-events:none;left:50%;top:40%}
+.big:hover{color:#fff1e8}
+.bitty{position:absolute;width:14px;height:14px;background:var(--gold);box-shadow:inset -4px -4px 0 #ffa300;pointer-events:none;left:calc(var(--u)*33);top:calc(var(--u)*35)}
 .credit{font:400 .875rem/1.5 var(--px);color:#fff1e8}
 .stars{position:absolute;inset:0;background-image:radial-gradient(#fff1e8 2px,transparent 0),radial-gradient(#83769c 2px,transparent 0),radial-gradient(#ffec27 2px,transparent 0);background-size:190px 170px,130px 150px,310px 270px;background-position:20px 30px,80px 90px,150px 60px}
 .stars+.stars{background-position:110px 120px,10px 40px,40px 190px;animation:blink 2.4s steps(2) infinite}
@@ -387,7 +393,7 @@ dialog.wideplay{max-width:min(96vw,1100px)}dialog.wideplay video{height:auto;wid
 .tick span{padding:1.15rem 1.6rem;white-space:nowrap}.tick span:nth-child(even){color:#fff1e8}
 @keyframes tick{to{transform:translateX(-50%)}}
 .bit h2{font:800 clamp(2.1rem,4.6vw,4rem)/1.04 var(--disp);letter-spacing:-.018em}
-@media(max-width:800px){.arc .play1{grid-template-columns:minmax(0,1fr)}.big{grid-template-columns:auto minmax(0,1fr);justify-self:start;align-items:center;text-align:left}.big img{width:112px}.arc .play1>.big{grid-row:1}}
+@media(max-width:800px){.arc .play1{grid-template-columns:minmax(0,1fr)}.big{grid-template-columns:auto minmax(0,1fr);justify-self:start;align-items:center;text-align:left}.bank{--u:2px}.arc .play1>.big{grid-row:1}}
 .js .wall.pop a{opacity:0}.js .wall.pop.in a{opacity:1;animation:pop .32s steps(4) backwards;animation-delay:calc(var(--d)*1ms)}
 @keyframes pop{from{transform:scale(.2);opacity:0}}
 .wall button{padding:0;border:0;background:none;cursor:pointer;display:block;width:100%;position:relative;color:inherit}
@@ -484,7 +490,7 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .edge>.t3{--r:-24deg;left:91%;top:62%}
 @media(max-width:800px){.tape{--h:34px}.edge{padding-bottom:6.5rem}.edge>.t3{--r:5deg;left:50%;top:auto;bottom:1.8rem}
 .tenband{padding-top:7.5rem;padding-bottom:9rem}.tenband .shut{max-width:none;margin-top:5.5rem}.tenband .t1{--r:-24deg}.tenband .t2{--r:21deg}}
-@media(prefers-reduced-motion:no-preference){.tape p{animation:tape .75s linear backwards}.tape u{animation:unroll .75s linear}.tape u::after{animation:spin .75s linear}.t2 :is(p,u),.t2 u::after{animation-delay:.15s}.t4 :is(p,u),.t4 u::after{animation-delay:.25s}.js .tenband:not(.in) .tape u{animation:none}.js .tenband:not(.in) .tape u::after{animation:none}.js .tenband:not(.in) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
+@media(prefers-reduced-motion:no-preference){.tape p{animation:tape .75s linear backwards}.tape u{animation:unroll .75s linear}.tape u::before{animation:print .75s linear}.tape u::after{animation:spin .75s linear}.t2 :is(p,u),.t2 u::before,.t2 u::after{animation-delay:.15s}.t4 :is(p,u),.t4 u::before,.t4 u::after{animation-delay:.25s}.js .tenband:not(.in) .tape u{animation:none}.js .tenband:not(.in) .tape u::before,.js .tenband:not(.in) .tape u::after{animation:none}.js .tenband:not(.in) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
 /* the strips are far wider than the screen, so most of the time goes to the middle part people see */
 @keyframes tape{from{clip-path:inset(0 100% 0 0)}10%{clip-path:inset(0 74% 0 0);animation-timing-function:cubic-bezier(.3,.2,.6,.9)}88%{clip-path:inset(0 24% 0 0)}to{clip-path:inset(0)}}
 /* the show's own page: the whole first screen is sealed, and tape stays across the corners all the way down */
@@ -498,7 +504,7 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .corners .c1{--r:45deg;top:calc(var(--h)*1.6);right:calc(var(--h)*1.6);translate:50% 0}
 .corners .c2{--r:-45deg;bottom:calc(var(--h)*1.6);right:calc(var(--h)*1.6);translate:50% 0}
 @media(max-width:800px){.tenhead.closed h1{white-space:normal;font-size:min(24vw,15svh)}.closed .x1{--r:-32deg;top:calc(73% - var(--h)/2)}.closed .x2{--r:29deg;top:calc(73% - var(--h)/2)}}
-@media(prefers-reduced-motion:no-preference){.x2 :is(p,u),.x2 u::after{animation-delay:.08s}.x3 :is(p,u),.x3 u::after{animation-delay:.16s}.x4 :is(p,u),.x4 u::after{animation-delay:.22s}.x5 :is(p,u),.x5 u::after{animation-delay:.28s}.x6 :is(p,u),.x6 u::after{animation-delay:.32s}.corners :is(p,u),.corners u::after{animation-delay:.36s}
+@media(prefers-reduced-motion:no-preference){.x2 :is(p,u),.x2 u::before,.x2 u::after{animation-delay:.08s}.x3 :is(p,u),.x3 u::before,.x3 u::after{animation-delay:.16s}.x4 :is(p,u),.x4 u::before,.x4 u::after{animation-delay:.22s}.x5 :is(p,u),.x5 u::before,.x5 u::after{animation-delay:.28s}.x6 :is(p,u),.x6 u::before,.x6 u::after{animation-delay:.32s}.corners :is(p,u),.corners u::before,.corners u::after{animation-delay:.36s}
 /* arriving from another page: no tape until the three bars are gone, then it goes on strip by strip */
 [data-pt] :is(.closed,.corners,.seam) .tape :is(u,p){animation:none}[data-pt] :is(.closed,.corners,.seam) .tape p{clip-path:inset(0 100% 0 0)}}
 /* locked down: tape of different widths over the title and corners too, and over every join further down */
@@ -512,11 +518,16 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .when{width:max-content;max-width:100%;background:#ffd60a;color:#0a0a0a;font:800 clamp(1.15rem,1.7vw,1.6rem)/1.2 var(--disp);padding:.4rem .75rem;margin:0 0 1.1rem}.stack .when{margin:1rem auto 0}
 /* the roll: <u> is as wide as its strip and slides with the strip's cut edge, so the roll always sits where the tape ends */
 .tape u{position:absolute;inset:0;opacity:0}
-.tape u::after{content:"";position:absolute;right:calc(var(--h)*-1.5);top:calc(var(--h)*-.55);width:calc(var(--h)*2.1);height:calc(var(--h)*2.1);border-radius:50%;
-background:radial-gradient(closest-side,#0a0a0a 0 31%,#c89b5f 32% 43%,#0a0a0a 44% 46%,#ffd60a 47% 55%,#0000 56% 60%,#ffd60a 61% 68%,#d9ae00 69% 70%,#ffd60a 71% 76%,#0000 77% 81%,#ffd60a 82% 88%,#d9ae00 89% 90%,#ffd60a 91% 95%,#0a0a0a 96%),repeating-conic-gradient(#0a0a0a 0 38deg,#ffd60a 0 120deg);
--webkit-mask:radial-gradient(closest-side,#0000 29%,#000 30%);mask:radial-gradient(closest-side,#0000 29%,#000 30%)}
+/* a cylinder lying across the strip, seen from above: ::before is the round printed side, ::after the end with the cardboard core */
+.tape u{--d:calc(var(--h)*1.5)}
+.tape u::before{content:"";position:absolute;box-sizing:border-box;right:calc(var(--d)*-.5);top:calc(var(--d)*-.2);width:var(--d);height:calc(var(--h) + var(--d)*.2);border:solid #0a0a0a;border-width:2px 2px 0;border-radius:50% 50% 0 0/calc(var(--d)*.2) calc(var(--d)*.2) 0 0;
+background:linear-gradient(90deg,#3d2c00b8,#5c430047 18%,#fff0 34%,#ffffff52 46%,#fff0 60%,#5c430057 80%,#3d2c00d1),repeating-linear-gradient(-45deg,#0a0a0a 0 calc(var(--h)*.27),#ffd60a 0 calc(var(--h)*.54))}
+.tape u::after{content:"";position:absolute;box-sizing:border-box;right:calc(var(--d)*-.5);top:calc(var(--h) - var(--d)*.5);width:var(--d);height:var(--d);border-radius:50%;
+background:radial-gradient(closest-side,#241703 0 30%,#c89b5f 31% 43%,#0a0a0a 44% 47%,#f2c200 48% 57%,#b98f00 58% 60%,#f2c200 61% 68%,#0000 69% 74%,#f2c200 75% 81%,#b98f00 82% 84%,#f2c200 85% 94%,#0a0a0a 95%),repeating-conic-gradient(#0a0a0a 0 50deg,#f2c200 0 120deg)}
 @keyframes unroll{from{transform:translateX(-100%);opacity:1}10%{transform:translateX(-74%);animation-timing-function:cubic-bezier(.3,.2,.6,.9)}88%{transform:translateX(-24%)}to{transform:none;opacity:1}}
-@keyframes spin{from{transform:scale(1.15)}to{transform:rotate(2.5turn) scale(.6)}}
+@keyframes spin{from{transform:scaleY(.4) rotate(0)}to{transform:scale(.7) scaleY(.4) rotate(2turn)}}
+@keyframes print{from{transform:none;background-position:0 0,0 0}to{transform:scaleX(.7);background-position:0 0,calc(var(--h)*3.055) 0}}
+@media(min-width:801px) and (max-width:1100px){.bank{--u:3px}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -542,5 +553,5 @@ background:radial-gradient(closest-side,#0a0a0a 0 31%,#c89b5f 32% 43%,#0a0a0a 44
 <div><h2>Follow YIELD</h2><ul><li><a href="https://www.youtube.com/@yield_tyea" target="_blank" rel="noopener">YouTube<span class="vh"> (opens in a new tab)</span></a></li><li><a href="https://www.instagram.com/yield_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> (opens in a new tab)</span></a></li><li><a href="https://www.tiktok.com/@yield_tyea" target="_blank" rel="noopener">TikTok<span class="vh"> (opens in a new tab)</span></a></li><li><a href="https://www.threads.com/@yield_tyea" target="_blank" rel="noopener">Threads<span class="vh"> (opens in a new tab)</span></a></li></ul></div>
 <div><h2>Follow 8.bit.money</h2><ul><li><a href="https://www.instagram.com/8.bit.mone_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> (opens in a new tab)</span></a></li></ul></div></div>
 <div class="legal"><span>For educational purposes only. Not investment advice.</span><span lang="zh-Hant-TW">本內容僅供教育分享，不構成任何投資建議。</span><span>© 2026 TYEA</span></div></footer>
-<script src="../site.js?v=4216540a"></script>
+<script src="../site.js?v=b231db4d"></script>
 </body></html>

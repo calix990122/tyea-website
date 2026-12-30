@@ -263,19 +263,28 @@ if(cut){
   [a,l].forEach(g=>g.forEach((x,k)=>{for(const e of['mouseenter','focus'])x.addEventListener(e,()=>set(k,true));for(const e of['mouseleave','blur'])x.addEventListener(e,()=>set(k,false))}));
 }
 
-// Insert coin: the coin spins, bursts into bits, and the next question types itself out.
+// Insert coin: the coin drops into the piggy bank, and the next question types itself out.
 const coin=$('.coin1');
 if(coin){
-  const list=JSON.parse($('#qs').textContent),q=$('.say .vh'),ty=$('.say .ty'),im=$('.say img'),ci=$('img',coin);let bag=[],timer;
+  const list=JSON.parse($('#qs').textContent),q=$('.say .vh'),ty=$('.say .ty'),im=$('.say img'),ci=$('.drop img',coin),pig=$('.pig',coin),bank=$('.bank',coin);let bag=[],timer,busy=false;
   const type=t=>{clearInterval(timer);if(calm||still){ty.textContent=t;return}let n=0;timer=setInterval(()=>{ty.textContent=t.slice(0,++n);if(n>=t.length)clearInterval(timer)},32)};
   if(root.dataset.pt){ty.textContent='';addEventListener('px-reveal',()=>type(q.textContent),{once:true})}else type(q.textContent);
-  coin.addEventListener('click',()=>{
+  const next=()=>{
     if(!bag.length)bag=list.map((_,i)=>i).filter(i=>list[i][1]!==q.textContent).sort(()=>Math.random()-.5);
-    const [s,t]=list[bag.pop()];q.textContent=t;im.style.backgroundImage='none';im.src=im.dataset.base+s+'.webp';type(t);
-    if(calm||still)return;
-    ci.animate([{scale:'1 1'},{scale:'0 1'},{scale:'1 1'},{scale:'0 1'},{scale:'1 1'}],{duration:480,easing:'steps(12)'});
-    for(let i=0;i<16;i++){const b=document.createElement('i'),a=Math.PI*(1+i/15),r=130+Math.random()*130;b.className='bitty';coin.append(b);
-      b.animate([{transform:'translate(0,0)'},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px)`,offset:.45},{transform:`translate(${Math.cos(a)*r*1.4}px,260px)`,opacity:0}],{duration:850+Math.random()*250,easing:'steps(16)'}).onfinish=()=>b.remove()}
+    const [s,t]=list[bag.pop()];q.textContent=t;im.style.backgroundImage='none';im.src=im.dataset.base+s+'.webp';type(t)};
+  coin.addEventListener('click',()=>{
+    if(calm||still)return next();
+    if(busy)return;busy=true;
+    const y=n=>`translateY(calc(var(--u)*${n}))`;
+    // up a little, then down through the slot
+    ci.animate([{transform:y(0)},{transform:y(-6),offset:.3},{transform:y(38)}],{duration:420,easing:'steps(14)',fill:'forwards'}).onfinish=e=>{
+      next();
+      pig.animate([{transform:'none'},{transform:'scale(1.06,.9)',offset:.3},{transform:'scale(.97,1.05)',offset:.65},{transform:'none'}],{duration:340,easing:'steps(9)'});
+      for(let i=0;i<14;i++){const b=document.createElement('i'),a=Math.PI*(1+i/13),r=70+Math.random()*130;b.className='bitty';bank.append(b);
+        b.animate([{transform:'translate(0,0)'},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px)`,offset:.45},{transform:`translate(${Math.cos(a)*r*1.4}px,220px)`,opacity:0}],{duration:750+Math.random()*250,easing:'steps(16)'}).onfinish=()=>b.remove()}
+      // a new coin comes down for the next go
+      const again=ci.animate([{transform:y(-42)},{transform:y(-42),offset:.4},{transform:y(0)}],{duration:480,easing:'steps(12)'});
+      e.target.cancel();again.onfinish=()=>busy=false}
   });
 }
 
