@@ -124,12 +124,12 @@ if(!calm)$$('[data-lit]').forEach(el=>{
 const rail=$('.rail');
 if(rail&&!calm){const li=$$('li',rail);jobs.push(()=>{const r=rail.getBoundingClientRect(),y=innerHeight*.55-r.top;rail.style.setProperty('--play',clamp(y/r.height));let now=-1;li.forEach((x,k)=>{if(x.offsetTop<=y)now=k});if(y>r.height+40)now=-1;li.forEach((x,k)=>x.classList.toggle('now',k===now))})}
 
-// YIELD: a short film in five parts. One scroll plays one part at its own speed, however hard you scroll.
+// YIELD: a short film in seven parts. One scroll plays one part at its own speed, however hard you scroll.
 const film=$('.film'),saver=navigator.connection&&navigator.connection.saveData;
 if(film&&!still&&!saver){
   const cv=$('canvas',film),cx=cv.getContext('2d'),pin=$('.pin2',film),li=$$('.parts li',film),stops=[0,...film.dataset.stops.split(',').map(Number)],last=stops.length-1;
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=innerWidth*Math.min(2,devicePixelRatio||1)>1300?film.dataset.src:film.dataset.small;
-  let at=0,playing=false,queued=false,on=false,seen=false,jump=0,before=null,input=0,idle=0,leaving=false;
+  let at=0,playing=false,queued=false,on=false,seen=false,jump=-1e9,before=null,input=-1e9,ended=-1e9,idle=0,leaving=false;
   film.classList.add('live');root.style.overflowAnchor='none';
   const paint=()=>{
     if(v.readyState<2)return;
@@ -146,7 +146,7 @@ if(film&&!still&&!saver){
   const run=()=>{
     if(!playing)return;paint();bars();
     if(v.currentTime>=stops[at]-.02){
-      if(queued&&at<last){queued=false;at++}else{queued=false;playing=false;v.pause();settle();return}
+      if(queued&&at<last){queued=false;at++}else{queued=false;playing=false;ended=performance.now();v.pause();settle();return}
     }
     requestAnimationFrame(run);
   };
@@ -155,7 +155,10 @@ if(film&&!still&&!saver){
   const giveUp=()=>{playing=false;film.classList.remove('live');unlock()};
   const lock=()=>{
     if(on||seen||!film.classList.contains('live'))return;on=true;root.classList.add('film-on');
-    if(at===0){at=1;play();setTimeout(()=>{if(on&&v.readyState<3&&v.currentTime<.05)giveUp()},6000)}else settle();
+    const start=()=>{leaving=false;if(!on)return;if(at===0){at=1;play();setTimeout(()=>{if(on&&v.readyState<3&&v.currentTime<.05)giveUp()},6000)}else settle()};
+    // Caught just before the film fills the screen: glide the rest of the way first.
+    const gap=film.getBoundingClientRect().top,from=scrollY,t0=performance.now();if(gap<=0)return start();
+    leaving=true;const go=t=>{if(!on){leaving=false;return}const k=clamp((t-t0)/320);scrollTo({top:from+gap*(1-(1-k)**3),behavior:'instant'});if(k<1)requestAnimationFrame(go);else start()};requestAnimationFrame(go);
   };
   const unlock=()=>{on=false;root.classList.remove('film-on');film.classList.remove('wait')};
   const finish=()=>{if(seen)return;const y=film.getBoundingClientRect(),extra=film.offsetHeight;seen=true;film.classList.add('seen');if(y.top<0){const k=extra-film.offsetHeight;scrollTo({top:scrollY-Math.min(k,-y.top),behavior:'instant'})}playing=false;v.pause();v.currentTime=stops[last]};
@@ -184,11 +187,14 @@ if(film&&!still&&!saver){
   document.addEventListener('visibilitychange',()=>{if(!playing)return;if(document.hidden)v.pause();else play()});
 
   // One push of a wheel or trackpad is one step. Its glide afterwards doesn't count, until it stops, turns, or clearly speeds up again.
-  let heard=0,force=0,way=0,began=0;
+  // A wheel that keeps being turned moves on after a short rest at each stop; a trackpad's glide fades, so it doesn't.
+  let heard=0,force=0,peak=0,push=0,way=0,began=0;
   addEventListener('wheel',e=>{
     if(e.ctrlKey)return;const now=performance.now(),d=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?innerHeight:1),size=Math.abs(d);input=now;
-    const fresh=now-heard>200||(d&&Math.sign(d)!==way)||(now-began>400&&size>force*1.8+12);
-    heard=now;force=fresh?size:force*.7+size*.3;if(d)way=Math.sign(d);if(fresh)began=now;
+    // Speeding up counts only after the glide had faded, and twice running: browsers merge fast wheel events into double-size ones.
+    push=force<peak*.5&&size>force*1.8+12?push+1:0;
+    const fresh=now-heard>200||(d&&Math.sign(d)!==way)||(now-began>400&&push>1)||(!playing&&now-ended>450&&now-began>700&&size>=90&&size>=force*.97);
+    heard=now;if(push!==1||fresh)force=fresh?size:force*.7+size*.3;peak=fresh?size:Math.max(peak,force);if(fresh)push=0;if(d)way=Math.sign(d);if(fresh)began=now;
     if(!on)return;if(e.cancelable)e.preventDefault();if(fresh&&size>1)step(way);
   },{passive:false});
   let ty=null;
@@ -205,15 +211,15 @@ if(film&&!still&&!saver){
   document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="#"]');if(a&&a.pathname===location.pathname){jump=performance.now();if(on){at=last;finish();unlock()}}},true);
   document.addEventListener('focusin',e=>{if(on&&!leaving&&!film.contains(e.target)&&!e.target.closest('.top,dialog')){finish();unlock()}});
 
-  // Scrolling down onto the film starts it. Arriving from below, or by a link, shows the finished logo instead.
+  // Scrolling down onto the film starts it, from just before it fills the screen. Once it has been passed, or reached
+  // from below or by a link, it never starts: it just shows the finished logo.
   const look=()=>{
-    const r=film.getBoundingClientRect(),was=before;before=r.top;if(seen||on||leaving||!film.classList.contains('live'))return;
-    if(was===null&&r.top<-8){finish();return}
-    if(r.bottom<=innerHeight*.5){finish();return}
-    if(r.top<=0&&(was===null||was>=r.top)){
-      const now=performance.now();if(now-jump<2000)return;
-      if(now-input<3000)lock();else{clearTimeout(idle);idle=setTimeout(()=>{if(film.getBoundingClientRect().top<=0&&!seen)lock()},150)}
-    }
+    const r=film.getBoundingClientRect(),h=innerHeight,was=before;before=r.top;if(seen||on||leaving||!film.classList.contains('live'))return;
+    if((was===null&&r.top<-8)||r.bottom<h-2){clearTimeout(idle);finish();return}
+    if(was!==null&&was<r.top)return;
+    const now=performance.now();if(now-jump<2000)return;
+    if(now-input<3000){if(r.top<=h*.4)lock()}
+    else if(r.top<=0){clearTimeout(idle);idle=setTimeout(()=>{const q=film.getBoundingClientRect();if(q.top<=0&&q.bottom>=innerHeight-2)lock()},150)}
   };
   addEventListener('scroll',look,{passive:true});requestAnimationFrame(look);
   const goal=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(goal){finish();goal.scrollIntoView({behavior:'instant'})}

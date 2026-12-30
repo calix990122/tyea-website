@@ -448,21 +448,25 @@ img[style*="data:image"]{background-size:100% 100%}
 .show10{font-size:clamp(2.8rem,6.6vw,6.6rem);line-height:.9}
 .bulletin .news:hover b{background:var(--ink);color:var(--paper)}.bulletin .news b{color:var(--ink)}
 
-/* opening 8.bit.money: the same three bars, as pixel art. They step in over the old page, and step off the new one. */
+/* opening 8.bit.money: the same three-bar wipe as every page, drawn like a sprite: seven frames, no in-betweens, on a 16-column grid.
+   It holds the logo's e for a beat, and each bar pushes a coloured pixel edge. */
+.px8{--b:clamp(10px,1.5625vw,26px)}
 .pt{position:fixed;inset:0;z-index:9000;visibility:hidden;pointer-events:none}
-.pt i{--b:clamp(12px,1.7vw,24px);position:absolute;left:calc(var(--b)*-8);right:calc(var(--b)*-8);top:0;height:33.4%}
-.pt i::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b)*2) calc(var(--b)*2)}
-.pt i::after{content:"";position:absolute;inset:0 calc(var(--b)*2);background:linear-gradient(90deg,var(--c) calc(var(--b)*4),#fff1e8 0 calc(var(--b)*5),var(--navy) 0 calc(100% - var(--b)*5),#fff1e8 0 calc(100% - var(--b)*4),var(--c) 0)}
+.pt i{position:absolute;left:0;top:0;width:calc(var(--b)*8);height:33.4%;
+background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b)*2) calc(var(--b)*2)}
+.pt i::after{content:"";position:absolute;inset:0 calc(var(--b)*2);background:linear-gradient(90deg,#fff1e8 var(--b),var(--c) 0)}
 .pt i:nth-child(1){--c:var(--gold)}.pt i:nth-child(2){--c:#ff004d;top:33.3%}.pt i:nth-child(3){--c:#00e436;top:66.6%}
 @media(prefers-reduced-motion:no-preference){
 [data-pt] .pt{visibility:visible}
 [data-pt] .pt i:nth-child(1){view-transition-name:px1}[data-pt] .pt i:nth-child(2){view-transition-name:px2}[data-pt] .pt i:nth-child(3){view-transition-name:px3}
-.px8::view-transition-new(root){animation:px-swap .9s both}
-.px8::view-transition-new(px1),.px8::view-transition-new(px2),.px8::view-transition-new(px3){mix-blend-mode:normal;animation:px-bar .8s .05s both}
-.px8::view-transition-new(px2){animation-delay:0s}.px8::view-transition-new(px3){animation-delay:.1s}
+.px8::view-transition-new(root){animation:px-wipe .63s step-end both}
+.px8::view-transition-new(px1),.px8::view-transition-new(px2),.px8::view-transition-new(px3){mix-blend-mode:normal;animation:px-e1 .63s step-end both}
+.px8::view-transition-new(px2){animation-name:px-e2}.px8::view-transition-new(px3){animation-name:px-e3}
 }
-@keyframes px-swap{0%,49.9%{opacity:0}50%,to{opacity:1}}
-@keyframes px-bar{0%{transform:translateX(-100%);animation-timing-function:steps(9,jump-end)}40%{transform:none;animation-timing-function:linear}60%{transform:none;animation-timing-function:steps(9,jump-end)}to{transform:translateX(100%)}}
+@keyframes px-wipe{0%{clip-path:polygon(0 0,0% 0,0% 33.4%,0% 33.4%,0% 66.7%,0% 66.7%,0% 100%,0 100%)}14.29%{clip-path:polygon(0 0,25% 0,25% 33.4%,37.5% 33.4%,37.5% 66.7%,12.5% 66.7%,12.5% 100%,0 100%)}28.57%{clip-path:polygon(0 0,50% 0,50% 33.4%,68.75% 33.4%,68.75% 66.7%,25% 66.7%,25% 100%,0 100%)}42.86%{clip-path:polygon(0 0,62.5% 0,62.5% 33.4%,87.5% 33.4%,87.5% 66.7%,37.5% 66.7%,37.5% 100%,0 100%)}57.14%{clip-path:polygon(0 0,62.5% 0,62.5% 33.4%,87.5% 33.4%,87.5% 66.7%,37.5% 66.7%,37.5% 100%,0 100%)}71.43%{clip-path:polygon(0 0,81.25% 0,81.25% 33.4%,100% 33.4%,100% 66.7%,62.5% 66.7%,62.5% 100%,0 100%)}85.71%{clip-path:polygon(0 0,100% 0,100% 33.4%,100% 33.4%,100% 66.7%,87.5% 66.7%,87.5% 100%,0 100%)}100%{clip-path:polygon(0 0,100% 0,100% 33.4%,100% 33.4%,100% 66.7%,100% 66.7%,100% 100%,0 100%)}}
+@keyframes px-e1{0%{transform:translateX(-100%)}14.29%{transform:translateX(calc(25vw - var(--b)*3))}28.57%{transform:translateX(calc(50vw - var(--b)*3))}42.86%{transform:translateX(calc(62.5vw - var(--b)*3))}57.14%{transform:translateX(calc(62.5vw - var(--b)*3))}71.43%{transform:translateX(calc(81.25vw - var(--b)*3))}85.71%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}100%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}}
+@keyframes px-e2{0%{transform:translateX(-100%)}14.29%{transform:translateX(calc(37.5vw - var(--b)*3))}28.57%{transform:translateX(calc(68.75vw - var(--b)*3))}42.86%{transform:translateX(calc(87.5vw - var(--b)*3))}57.14%{transform:translateX(calc(87.5vw - var(--b)*3))}71.43%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}85.71%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}100%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}}
+@keyframes px-e3{0%{transform:translateX(-100%)}14.29%{transform:translateX(calc(12.5vw - var(--b)*3))}28.57%{transform:translateX(calc(25vw - var(--b)*3))}42.86%{transform:translateX(calc(37.5vw - var(--b)*3))}57.14%{transform:translateX(calc(37.5vw - var(--b)*3))}71.43%{transform:translateX(calc(62.5vw - var(--b)*3))}85.71%{transform:translateX(calc(87.5vw - var(--b)*3))}100%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -487,5 +491,5 @@ img[style*="data:image"]{background-size:100% 100%}
 <div><h2>Follow YIELD</h2><ul><li><a href="https://www.youtube.com/@yield_tyea" target="_blank" rel="noopener">YouTube<span class="vh"> (opens in a new tab)</span></a></li><li><a href="https://www.instagram.com/yield_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> (opens in a new tab)</span></a></li><li><a href="https://www.tiktok.com/@yield_tyea" target="_blank" rel="noopener">TikTok<span class="vh"> (opens in a new tab)</span></a></li><li><a href="https://www.threads.com/@yield_tyea" target="_blank" rel="noopener">Threads<span class="vh"> (opens in a new tab)</span></a></li></ul></div>
 <div><h2>Follow 8.bit.money</h2><ul><li><a href="https://www.instagram.com/8.bit.mone_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> (opens in a new tab)</span></a></li></ul></div></div>
 <div class="legal"><span>For educational purposes only. Not investment advice.</span><span lang="zh-Hant-TW">本內容僅供教育分享，不構成任何投資建議。</span><span>© 2026 TYEA</span></div></footer>
-<script src="../../../site.js?v=e87330cc"></script>
+<script src="../../../site.js?v=5871a5e1"></script>
 </body></html>
