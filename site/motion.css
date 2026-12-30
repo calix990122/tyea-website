@@ -224,7 +224,9 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .corners .c1{--r:45deg;top:calc(var(--h)*1.6);right:calc(var(--h)*1.6);translate:50% 0}
 .corners .c2{--r:-45deg;bottom:calc(var(--h)*1.6);right:calc(var(--h)*1.6);translate:50% 0}
 @media(max-width:800px){.tenhead.closed h1{white-space:normal;font-size:min(24vw,15svh)}.closed .x1{--r:-32deg;top:calc(73% - var(--h)/2)}.closed .x2{--r:29deg;top:calc(73% - var(--h)/2)}}
-@media(prefers-reduced-motion:no-preference){.x2 p{animation-delay:.5s}.x3 p{animation-delay:.75s}.corners p{animation-delay:1s}}
+@media(prefers-reduced-motion:no-preference){.x1 p{animation-delay:.1s}.x2 p{animation-delay:.25s}.x3 p{animation-delay:.4s}.x4 p{animation-delay:.55s}.x5 p{animation-delay:.65s}.x6 p{animation-delay:.75s}.corners p{animation-delay:.9s}
+/* arriving from another page: no tape until the three bars are gone, then it goes on strip by strip */
+[data-pt] :is(.closed,.corners,.seam) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
 /* locked down: tape of different widths over the title and corners too, and over every join further down */
 .closed .x4{--r:-5deg;--h:clamp(34px,4.2vw,70px);top:clamp(10rem,31svh,21rem)}
 .closed .x5{--r:-38deg;--h:clamp(36px,5vw,84px);left:9%;top:9%}

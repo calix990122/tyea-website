@@ -114,6 +114,7 @@ assert 'url(img' not in CSS
 # The page and its script must match, so a changed site.js gets a new address.
 import hashlib
 JSV=hashlib.sha1(open('site/site.js','rb').read()).hexdigest()[:8]
+# BOOT marks the page (data-pt) while the page change runs. 8.bit.money needs it for its pixel bars, 10 Bucks Says to hold its tape back until the bars are gone.
 # Opening 8.bit.money: the site's three-bar page change in pixel colours. The bars exist only while the browser runs that transition.
 BOOT='''<script>addEventListener('pagereveal',e=>{const v=e.viewTransition,h=document.documentElement;if(!v)return;h.dataset.pt='on';
 const end=()=>{if(h.dataset.pt){delete h.dataset.pt;dispatchEvent(new Event('px-reveal'))}};v.ready.catch(end);v.finished.then(end,end);setTimeout(end,3000)})</script>'''
@@ -152,7 +153,7 @@ def page(p,title,desc,body,cls='',dlg=False):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONT.replace('&','&amp;')}">
 <style>{CSS}</style>
-<script>document.documentElement.classList.add('js')</script>{BOOT if cls=='bit' else ''}
+<script>document.documentElement.classList.add('js')</script>{BOOT if cls=='bit' or '10-bucks-says' in p.path else ''}
 </head>
 <body class="{cls}" data-root="{p.r}">
 {BARS if cls=='bit' else ''}<a class="skip" href="#main">{t('Skip to content','跳到主要內容')}</a>
