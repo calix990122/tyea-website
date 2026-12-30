@@ -35,6 +35,10 @@ RUN=[(25,'Three headlines and a hello','三則頭條，打聲招呼','What’s c
 (60,'One company, or 10 years ago','一家公司，或十年前的今天','How one company makes its money, or a money story from a decade back.','一家公司怎麼賺錢，或是十年前的一則金錢新聞。'),
 (60,'Something lighter','輕鬆一下','A strange or kind money story, with most of the puns.','一則奇怪或溫暖的金錢故事，雙關笑話大多放在這裡。'),
 (65,'Shoutouts and a recap','點名與回顧','A hello to the classes watching, then the whole episode in one sentence.','跟正在看的班級打招呼，再用一句話總結整集。')]
+# The countdown on the show's page ends when 31 March 2027 begins in Taipei. The page never says so (Calix's wish), so keep the date out of the text.
+import datetime
+ENDS=int(datetime.datetime(2027,3,31,tzinfo=datetime.timezone(datetime.timedelta(hours=8))).timestamp())
+def count(p):return f'<div class="count" data-ends="{ENDS}" role="timer" aria-label="{p.t("Countdown to the show","節目倒數計時")}">'+''.join(f'<p><b>00</b> <span>{p.t(a,b)}</span></p>' for a,b in (('days','天'),('hours','小時'),('minutes','分'),('seconds','秒')))+'</div>'
 def clock(kind):return f'<div class="clock" data-clock="{kind}" aria-hidden="true"><b>10:00</b><span>{"<i></i>"*10}</span></div>'
 # Barricade tape: the show is still closed. The words are also in the soon() label, which screen readers get.
 def tape(p,k):return f'<div class="tape {k}" aria-hidden="true"><p>{(f'<b>{p.t("Coming soon","敬請期待")}</b><i></i><b>{p.t(WHEN)}</b><i></i>'*9)}</p><u></u></div>'
@@ -344,7 +348,7 @@ def news(p):
 <div class="corners" aria-hidden="true">{tape(p,"c1")}{tape(p,"c2")}</div>
 <section class="f-mint tenintro"><p class="when">{due(p)}</p><p class="lead">{t('A news show in English for teenagers anywhere, made to be played in class. It covers money and business: what happened, why, and what it changes for you.','給世界各地青少年的英文新聞節目，為課堂播放而設計。只講金錢與商業：發生了什麼事、為什麼，跟你有什麼關係。')}</p><div class="btns"><a class="btn" href="{tell(p)}">{t('Email us to hear when it’s out','寫信給我們，上線時通知你')}</a><a class="btn alt" href="{p.u('schools/index.html')}">{t('For teachers','給老師')}</a></div></section>
 <div class="seam" aria-hidden="true">{tape(p,"s1")}{tape(p,"s2")}</div>
-<section class="f-green rundown"><div class="split"><div class="hold"><h2>{t('The plan for 10 minutes','這 10 分鐘的規劃')}</h2>{clock('scroll')}</div><ol class="segs">{seg}</ol></div></section>
+<section class="f-green rundown"><div class="split"><div class="hold"><h2>{t('The plan for 10 minutes','這 10 分鐘的規劃')}</h2>{count(p)}</div><ol class="segs">{seg}</ol></div></section>
 <div class="seam" aria-hidden="true">{tape(p,"s1")}{tape(p,"s2")}</div>
 <section><div class="head"><h2>{t('Made to be played in class','為課堂播放而設計')}</h2></div>{plan10(p)}</section>
 <div class="seam" aria-hidden="true">{tape(p,"s1")}{tape(p,"s2")}</div>

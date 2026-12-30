@@ -442,12 +442,14 @@ img[style*="data:image"]{background-size:100% 100%}
 .clock span{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(4px,.6vw,9px);margin-top:clamp(1.25rem,2.4vw,2.25rem)}
 .clock i{height:clamp(26px,3.6vw,52px);background:linear-gradient(currentColor,currentColor) 0 0/calc(var(--f,1)*100%) 100% no-repeat color-mix(in srgb,currentColor 18%,transparent)}
 .rundown .hold{position:sticky;top:calc(72px + 6vh)}
-.rundown .clock{margin-top:clamp(1.5rem,4vw,3.5rem)}.rundown .clock b{font-size:clamp(5rem,12.5vw,12rem)}
+.count{display:none;grid-template-columns:repeat(3,max-content);gap:clamp(1.1rem,2vw,2rem) clamp(1.25rem,2.6vw,2.75rem);margin-top:clamp(1.5rem,3vw,2.75rem)}.js .count{display:grid}
+.count p{margin:0;max-width:none;font-weight:600}.count b{display:block;font:800 clamp(3.4rem,6.2vw,6.4rem)/.82 var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-bottom:.7rem}
+.count p:first-child{grid-column:1/-1}.count p:first-child b{font-size:clamp(5rem,14vw,14rem)}
 .segs li{min-height:calc(var(--s)*1.7px);padding:0 0 2.5rem;opacity:1;transition:opacity .25s}
 .segs span{font-weight:600;font-variant-numeric:tabular-nums;color:var(--hot)}
 .segs h3{font:700 clamp(1.6rem,3vw,2.7rem)/1.08 var(--disp);margin:.35rem 0 .6rem}.segs p{max-width:46ch}
 .after{margin-top:2rem}
-@media(max-width:800px){.rundown .split{gap:1.5rem}.rundown .hold{top:72px;z-index:2;background:var(--bg);padding:1rem 0;margin-inline:calc(var(--gut)*-1);padding-inline:var(--gut)}.rundown .hold h2{display:block}.rundown .clock{margin-top:1rem;display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center}.rundown .clock b{font-size:3.4rem;min-width:2.35em}.rundown .clock span{margin:0;gap:3px}.segs li{min-height:0}}
+@media(max-width:800px){.rundown .split{gap:1.5rem}.rundown .hold{top:72px;z-index:2;background:var(--bg);padding:1rem 0;margin-inline:calc(var(--gut)*-1);padding-inline:var(--gut)}.rundown .hold h2{display:block}.count{grid-template-columns:repeat(4,1fr);gap:.75rem;margin-top:1rem}.count p:first-child{grid-column:auto}.count b,.count p:first-child b{font-size:clamp(2.4rem,12.5vw,4.5rem);margin-bottom:.45rem}.count p{font-size:.95rem}.segs li{min-height:0}}
 .tag10{font:700 clamp(1.5rem,2.8vw,2.5rem)/1.15 var(--disp);margin-top:.8rem}
 .bulletin .tenhead h1{font-size:clamp(3.4rem,13.4vw,15rem);line-height:.86;letter-spacing:-.045em;max-width:none}
 .show10{font-size:clamp(2.8rem,6.6vw,6.6rem);line-height:.9}
@@ -552,5 +554,5 @@ const end=()=>{if(h.dataset.pt){delete h.dataset.pt;dispatchEvent(new Event('px-
 <div><h2>追蹤 YIELD</h2><ul><li><a href="https://www.youtube.com/@yield_tyea" target="_blank" rel="noopener">YouTube<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.instagram.com/yield_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.tiktok.com/@yield_tyea" target="_blank" rel="noopener">TikTok<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.threads.com/@yield_tyea" target="_blank" rel="noopener">Threads<span class="vh"> （另開新分頁）</span></a></li></ul></div>
 <div><h2>追蹤 8.bit.money</h2><ul><li><a href="https://www.instagram.com/8.bit.mone_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li></ul></div></div>
 <div class="legal"><span>本內容僅供教育分享，不構成任何投資建議。</span><span lang="en">For educational purposes only. Not investment advice.</span><span>© 2026 TYEA</span></div></footer>
-<script src="../../site.js?v=b231db4d"></script>
+<script src="../../site.js?v=09de4df6"></script>
 </body></html>
