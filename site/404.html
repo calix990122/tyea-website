@@ -419,7 +419,6 @@ img[style*="data:image"]{background-size:100% 100%}
 .clock b{display:block;font:800 clamp(5.5rem,17vw,16rem)/.8 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .clock span{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(4px,.6vw,9px);margin-top:clamp(1.25rem,2.4vw,2.25rem)}
 .clock i{height:clamp(26px,3.6vw,52px);background:linear-gradient(currentColor,currentColor) 0 0/calc(var(--f,1)*100%) 100% no-repeat color-mix(in srgb,currentColor 18%,transparent)}
-.tenband .split{align-items:center}
 .rundown .hold{position:sticky;top:calc(72px + 6vh)}
 .rundown .clock{margin-top:clamp(1.5rem,4vw,3.5rem)}.rundown .clock b{font-size:clamp(5rem,12.5vw,12rem)}
 .segs li{min-height:calc(var(--s)*1.7px);padding:0 0 2.5rem;opacity:1;transition:opacity .25s}
@@ -432,8 +431,8 @@ img[style*="data:image"]{background-size:100% 100%}
 .show10{font-size:clamp(2.8rem,6.6vw,6.6rem);line-height:.9}
 .bulletin .news:hover b{background:var(--ink);color:var(--paper)}.bulletin .news b{color:var(--ink)}
 
-/* opening 8.bit.money: the same three-bar wipe as every page, drawn like a sprite: seven frames, no in-betweens, on a 16-column grid.
-   It holds the logo's e for a beat, and each bar pushes a coloured pixel edge. */
+/* opening 8.bit.money: the same three-bar wipe as every page, drawn like a sprite: 14 frames at 25 a second on a 32-column
+   grid. Every bar moves on every frame, so it never looks stuck. Each bar pushes a coloured pixel edge. */
 .px8{--b:clamp(10px,1.5625vw,26px)}
 .pt{position:fixed;inset:0;z-index:9000;visibility:hidden;pointer-events:none}
 .pt i{position:absolute;left:0;top:0;width:calc(var(--b)*8);height:33.4%;
@@ -443,14 +442,14 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 @media(prefers-reduced-motion:no-preference){
 [data-pt] .pt{visibility:visible}
 [data-pt] .pt i:nth-child(1){view-transition-name:px1}[data-pt] .pt i:nth-child(2){view-transition-name:px2}[data-pt] .pt i:nth-child(3){view-transition-name:px3}
-.px8::view-transition-new(root){animation:px-wipe .63s step-end both}
-.px8::view-transition-new(px1),.px8::view-transition-new(px2),.px8::view-transition-new(px3){mix-blend-mode:normal;animation:px-e1 .63s step-end both}
+.px8::view-transition-new(root){animation:px-wipe .56s step-end both}
+.px8::view-transition-new(px1),.px8::view-transition-new(px2),.px8::view-transition-new(px3){mix-blend-mode:normal;animation:px-e1 .56s step-end both}
 .px8::view-transition-new(px2){animation-name:px-e2}.px8::view-transition-new(px3){animation-name:px-e3}
 }
-@keyframes px-wipe{0%{clip-path:polygon(0 0,0% 0,0% 33.4%,0% 33.4%,0% 66.7%,0% 66.7%,0% 100%,0 100%)}14.29%{clip-path:polygon(0 0,25% 0,25% 33.4%,37.5% 33.4%,37.5% 66.7%,12.5% 66.7%,12.5% 100%,0 100%)}28.57%{clip-path:polygon(0 0,50% 0,50% 33.4%,68.75% 33.4%,68.75% 66.7%,25% 66.7%,25% 100%,0 100%)}42.86%{clip-path:polygon(0 0,62.5% 0,62.5% 33.4%,87.5% 33.4%,87.5% 66.7%,37.5% 66.7%,37.5% 100%,0 100%)}57.14%{clip-path:polygon(0 0,62.5% 0,62.5% 33.4%,87.5% 33.4%,87.5% 66.7%,37.5% 66.7%,37.5% 100%,0 100%)}71.43%{clip-path:polygon(0 0,81.25% 0,81.25% 33.4%,100% 33.4%,100% 66.7%,62.5% 66.7%,62.5% 100%,0 100%)}85.71%{clip-path:polygon(0 0,100% 0,100% 33.4%,100% 33.4%,100% 66.7%,87.5% 66.7%,87.5% 100%,0 100%)}100%{clip-path:polygon(0 0,100% 0,100% 33.4%,100% 33.4%,100% 66.7%,100% 66.7%,100% 100%,0 100%)}}
-@keyframes px-e1{0%{transform:translateX(-100%)}14.29%{transform:translateX(calc(25vw - var(--b)*3))}28.57%{transform:translateX(calc(50vw - var(--b)*3))}42.86%{transform:translateX(calc(62.5vw - var(--b)*3))}57.14%{transform:translateX(calc(62.5vw - var(--b)*3))}71.43%{transform:translateX(calc(81.25vw - var(--b)*3))}85.71%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}100%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}}
-@keyframes px-e2{0%{transform:translateX(-100%)}14.29%{transform:translateX(calc(37.5vw - var(--b)*3))}28.57%{transform:translateX(calc(68.75vw - var(--b)*3))}42.86%{transform:translateX(calc(87.5vw - var(--b)*3))}57.14%{transform:translateX(calc(87.5vw - var(--b)*3))}71.43%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}85.71%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}100%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}}
-@keyframes px-e3{0%{transform:translateX(-100%)}14.29%{transform:translateX(calc(12.5vw - var(--b)*3))}28.57%{transform:translateX(calc(25vw - var(--b)*3))}42.86%{transform:translateX(calc(37.5vw - var(--b)*3))}57.14%{transform:translateX(calc(37.5vw - var(--b)*3))}71.43%{transform:translateX(calc(62.5vw - var(--b)*3))}85.71%{transform:translateX(calc(87.5vw - var(--b)*3))}100%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}}
+@keyframes px-wipe{0.00%{clip-path:polygon(0 0,9.375% 0,9.375% 33.4%,15.625% 33.4%,15.625% 66.7%,6.25% 66.7%,6.25% 100%,0 100%)}7.14%{clip-path:polygon(0 0,21.875% 0,21.875% 33.4%,31.25% 33.4%,31.25% 66.7%,12.5% 66.7%,12.5% 100%,0 100%)}14.29%{clip-path:polygon(0 0,34.375% 0,34.375% 33.4%,46.875% 33.4%,46.875% 66.7%,18.75% 66.7%,18.75% 100%,0 100%)}21.43%{clip-path:polygon(0 0,43.75% 0,43.75% 33.4%,59.375% 33.4%,59.375% 66.7%,25% 66.7%,25% 100%,0 100%)}28.57%{clip-path:polygon(0 0,50% 0,50% 33.4%,68.75% 33.4%,68.75% 66.7%,31.25% 66.7%,31.25% 100%,0 100%)}35.71%{clip-path:polygon(0 0,56.25% 0,56.25% 33.4%,78.125% 33.4%,78.125% 66.7%,34.375% 66.7%,34.375% 100%,0 100%)}42.86%{clip-path:polygon(0 0,59.375% 0,59.375% 33.4%,84.375% 33.4%,84.375% 66.7%,37.5% 66.7%,37.5% 100%,0 100%)}50.00%{clip-path:polygon(0 0,62.5% 0,62.5% 33.4%,87.5% 33.4%,87.5% 66.7%,40.625% 66.7%,40.625% 100%,0 100%)}57.14%{clip-path:polygon(0 0,68.75% 0,68.75% 33.4%,90.625% 33.4%,90.625% 66.7%,50% 66.7%,50% 100%,0 100%)}64.29%{clip-path:polygon(0 0,78.125% 0,78.125% 33.4%,93.75% 33.4%,93.75% 66.7%,62.5% 66.7%,62.5% 100%,0 100%)}71.43%{clip-path:polygon(0 0,84.375% 0,84.375% 33.4%,96.875% 33.4%,96.875% 66.7%,75% 66.7%,75% 100%,0 100%)}78.57%{clip-path:polygon(0 0,90.625% 0,90.625% 33.4%,100% 33.4%,100% 66.7%,84.375% 66.7%,84.375% 100%,0 100%)}85.71%{clip-path:polygon(0 0,96.875% 0,96.875% 33.4%,100% 33.4%,100% 66.7%,93.75% 66.7%,93.75% 100%,0 100%)}92.86%{clip-path:polygon(0 0,100% 0,100% 33.4%,100% 33.4%,100% 66.7%,100% 66.7%,100% 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% 33.4%,100% 33.4%,100% 66.7%,100% 66.7%,100% 100%,0 100%)}}
+@keyframes px-e1{0.00%{transform:translateX(calc(9.375vw - var(--b)*3))}7.14%{transform:translateX(calc(21.875vw - var(--b)*3))}14.29%{transform:translateX(calc(34.375vw - var(--b)*3))}21.43%{transform:translateX(calc(43.75vw - var(--b)*3))}28.57%{transform:translateX(calc(50vw - var(--b)*3))}35.71%{transform:translateX(calc(56.25vw - var(--b)*3))}42.86%{transform:translateX(calc(59.375vw - var(--b)*3))}50.00%{transform:translateX(calc(62.5vw - var(--b)*3))}57.14%{transform:translateX(calc(68.75vw - var(--b)*3))}64.29%{transform:translateX(calc(78.125vw - var(--b)*3))}71.43%{transform:translateX(calc(84.375vw - var(--b)*3))}78.57%{transform:translateX(calc(90.625vw - var(--b)*3))}85.71%{transform:translateX(calc(96.875vw - var(--b)*3))}92.86%{transform:translateX(100vw)}to{transform:translateX(100vw)}}
+@keyframes px-e2{0.00%{transform:translateX(calc(15.625vw - var(--b)*3))}7.14%{transform:translateX(calc(31.25vw - var(--b)*3))}14.29%{transform:translateX(calc(46.875vw - var(--b)*3))}21.43%{transform:translateX(calc(59.375vw - var(--b)*3))}28.57%{transform:translateX(calc(68.75vw - var(--b)*3))}35.71%{transform:translateX(calc(78.125vw - var(--b)*3))}42.86%{transform:translateX(calc(84.375vw - var(--b)*3))}50.00%{transform:translateX(calc(87.5vw - var(--b)*3))}57.14%{transform:translateX(calc(90.625vw - var(--b)*3))}64.29%{transform:translateX(calc(93.75vw - var(--b)*3))}71.43%{transform:translateX(calc(96.875vw - var(--b)*3))}78.57%{transform:translateX(100vw)}85.71%{transform:translateX(100vw)}92.86%{transform:translateX(100vw)}to{transform:translateX(100vw)}}
+@keyframes px-e3{0.00%{transform:translateX(calc(6.25vw - var(--b)*3))}7.14%{transform:translateX(calc(12.5vw - var(--b)*3))}14.29%{transform:translateX(calc(18.75vw - var(--b)*3))}21.43%{transform:translateX(calc(25vw - var(--b)*3))}28.57%{transform:translateX(calc(31.25vw - var(--b)*3))}35.71%{transform:translateX(calc(34.375vw - var(--b)*3))}42.86%{transform:translateX(calc(37.5vw - var(--b)*3))}50.00%{transform:translateX(calc(40.625vw - var(--b)*3))}57.14%{transform:translateX(calc(50vw - var(--b)*3))}64.29%{transform:translateX(calc(62.5vw - var(--b)*3))}71.43%{transform:translateX(calc(75vw - var(--b)*3))}78.57%{transform:translateX(calc(84.375vw - var(--b)*3))}85.71%{transform:translateX(calc(93.75vw - var(--b)*3))}92.86%{transform:translateX(100vw)}to{transform:translateX(100vw)}}
 /* 10 Bucks Says is taped off until it opens */
 .taped{position:relative;overflow:clip}.taped .soon{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0}
 .shut{position:relative}
@@ -458,15 +457,31 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .tape p{display:flex;justify-content:center;align-items:center;height:100%;margin:0;max-width:none;background:linear-gradient(#0a0a0a,#0a0a0a) 0 7%/100% 2px no-repeat,linear-gradient(#0a0a0a,#0a0a0a) 0 93%/100% 2px no-repeat,#ffd60a;color:#0a0a0a}
 .tape b{flex:none;font:800 calc(var(--h)*.52)/1 var(--disp);text-transform:uppercase;white-space:nowrap;padding:0 calc(var(--h)*.42)}
 .tape i{flex:none;width:calc(var(--h)*1.9);height:100%;background:repeating-linear-gradient(-45deg,#0a0a0a 0 calc(var(--h)*.27),#ffd60a 0 calc(var(--h)*.54))}
-.tenhead .shut{margin-bottom:clamp(2.6rem,4.6vw,4.4rem)}
-.tenhead .t1{--r:-3.5deg;top:76%}.tenhead>.t2{--r:24deg;left:91%;top:34%}
-.tenband .tape{top:calc(50% - var(--h)/2);left:-4%;width:150%;margin:0;transform-origin:36% 50%}.tenband .tape p{justify-content:flex-start;overflow:hidden}
-.tenband .t1{--r:-11deg}.tenband .t2{--r:12deg}
+
+/* home: the whole card is sealed */
+.tenband{text-align:center;padding-top:clamp(4rem,5.5vw,6rem);padding-bottom:clamp(7rem,9.5vw,10rem)}.tenband .clock b{font-size:clamp(5.5rem,11.5vw,12rem)}.tenband .stack{align-items:center;max-width:44rem;margin-inline:auto}.tenband .stack>*{margin-inline:auto}.tenband .btns{justify-content:center}
+.tenband .shut{max-width:min(62rem,86%);margin:clamp(3rem,4.2vw,4.5rem) auto 0}
+.tenband .tape{--h:clamp(46px,5.6vw,92px)}
+.tenband .t1{--r:-12deg;top:calc(50% - var(--h)/2)}.tenband .t2{--r:10deg;top:calc(50% - var(--h)/2)}.tenband .t4{--r:-2deg;bottom:calc(var(--h)*.1)}
+.tenband .k1,.tenband .k2{--h:clamp(30px,4.4vw,72px);width:70rem;margin:0;top:calc(var(--h)*1.9)}
+.tenband .k1{--r:-45deg;left:calc(var(--h)*1.9);translate:-50% 0}.tenband .k2{--r:45deg;left:auto;right:calc(var(--h)*1.9);translate:50% 0}
 .edge>.t3{--r:-24deg;left:91%;top:62%}
-@media(max-width:800px){.tape{--h:34px}.tenhead{padding-bottom:6.5rem}.tenhead .shut{margin-bottom:3.1rem}.tenhead .t1{top:92%}.tenhead>.t2,.edge>.t3{--r:5deg;left:50%;top:auto;bottom:1.8rem}
-.tenband .tape{left:50%;width:240vw;margin-left:-120vw;transform-origin:50% 50%}.tenband .tape p{justify-content:center}}
+@media(max-width:800px){.tape{--h:34px}.edge{padding-bottom:6.5rem}.edge>.t3{--r:5deg;left:50%;top:auto;bottom:1.8rem}
+.tenband{padding-top:7.5rem;padding-bottom:9rem}.tenband .shut{max-width:none;margin-top:5.5rem}.tenband .t1{--r:-24deg}.tenband .t2{--r:21deg}}
 @media(prefers-reduced-motion:no-preference){.tape p{animation:tape .7s cubic-bezier(.2,.8,.2,1) .25s backwards}.t2 p{animation-delay:.6s}.js .tenband:not(.in) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
 @keyframes tape{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+/* the show's own page: the whole first screen is sealed, and tape stays across the corners all the way down */
+.closed{height:calc(100svh - 116px);min-height:420px;max-height:1100px;text-align:center;padding-block:clamp(2.5rem,8svh,6rem) 0}
+.tenhead.closed h1{font-size:clamp(3.4rem,min(13.2vw,25svh),15rem);line-height:.86;white-space:nowrap}
+.closed .tag10{margin-top:clamp(.8rem,1.6vw,1.6rem)}.tenintro .btns{margin-top:1.75rem}
+.closed .tape{--h:clamp(58px,7.6vw,128px)}
+.closed .x1{--r:-15deg;top:calc(72% - var(--h)/2)}.closed .x2{--r:13deg;top:calc(72% - var(--h)/2)}.closed .x3{--r:-3deg;top:auto;bottom:calc(var(--h)*-.12)}
+.corners{position:fixed;inset:72px 0 0;z-index:15;pointer-events:none;overflow:clip}
+.corners .tape{--h:clamp(26px,3.5vw,52px);left:auto;margin:0;width:60rem}
+.corners .c1{--r:45deg;top:calc(var(--h)*1.6);right:calc(var(--h)*1.6);translate:50% 0}
+.corners .c2{--r:-45deg;bottom:calc(var(--h)*1.6);right:calc(var(--h)*1.6);translate:50% 0}
+@media(max-width:800px){.tenhead.closed h1{white-space:normal;font-size:min(24vw,15svh)}.closed .x1{--r:-32deg;top:calc(73% - var(--h)/2)}.closed .x2{--r:29deg;top:calc(73% - var(--h)/2)}}
+@media(prefers-reduced-motion:no-preference){.x2 p{animation-delay:.5s}.x3 p{animation-delay:.75s}.corners p{animation-delay:1s}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
