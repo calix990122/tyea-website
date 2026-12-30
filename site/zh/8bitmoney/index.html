@@ -342,13 +342,23 @@ dialog form{display:flex;justify-content:flex-end}dialog .btn{background:var(--g
 .rail::before{background:color-mix(in srgb,var(--terra) 32%,var(--cream))}
 .rail::after{content:"";position:absolute;left:clamp(3.75rem,6.2vw,6rem);top:0;width:12px;height:calc(var(--play,1)*100%);background:var(--terra)}
 .rail a{transition:color .2s}.rail li.now a{color:#a83f28}
-/* yield: the short film */
-.film{padding:0;--film:#fcfae7;background:var(--film);position:relative}
-.film .pin2{position:relative;aspect-ratio:16/9;max-height:100svh;width:100%}
-.film canvas{position:absolute;inset:0;width:100%;height:100%}
+/* yield: the short film. One scroll plays one part. While it plays, the page holds still and the header steps aside. */
+.film{padding:0;--film:#fefbe8;background:var(--film);position:relative}
+.film .pin2{position:relative;aspect-ratio:16/9;max-height:100svh;width:100%;overflow:clip}
+.film img,.film canvas{position:absolute;inset:0;width:100%;height:100%}.film img{object-fit:contain}
+.film canvas,.film .parts{display:none}
 .film .btns{position:absolute;right:var(--gut);bottom:1.25rem;z-index:1}
-@media(prefers-reduced-motion:no-preference){.js .film{height:calc(100svh - 72px + 200svh)}.js .film .pin2{position:sticky;top:72px;height:calc(100svh - 72px);aspect-ratio:auto;max-height:none;overflow:clip}}
-@media(max-width:800px) and (prefers-reduced-motion:no-preference){.js .film{height:calc(100svh - 72px + 160svh)}}
+/* The extra 80svh is a landing strip: a fast scroll that carries on still ends inside the film. */
+.film.live{height:180svh;height:calc(100dvh + 80svh)}.film.live.seen{height:100svh;height:100dvh}
+.film.live .pin2{position:sticky;top:0;height:100svh;height:100dvh;aspect-ratio:auto;max-height:none}
+.film.live img{display:none}.film.live canvas{display:block}
+.film.live .parts{display:block;position:absolute;left:var(--gut);bottom:1.25rem;z-index:1;width:15rem;background:var(--film);color:var(--esp);padding:.7rem .8rem;font:600 .9375rem/1.3 var(--body)}
+.parts ol{display:flex;gap:5px;margin:0;padding:0;list-style:none}
+.parts li{flex:1;height:5px;background:linear-gradient(var(--terra),var(--terra)) 0/calc(var(--f,0)*100%) 100% no-repeat,#3b2a2033}
+.parts span{display:none;margin:0 0 .5rem}.film.wait:not(.end) .parts .next,.film.wait.end .parts .on{display:block}.film.seen .parts{visibility:hidden}
+.film-on{overflow:hidden;scrollbar-gutter:stable}
+.top{transition:translate .35s cubic-bezier(.3,.7,.1,1)}.film-on .top:not(:focus-within){translate:0 -110%}
+@media(max-width:800px){.film.live .parts{bottom:auto;top:1.25rem;right:var(--gut);width:auto}.film.wait .parts{display:flex;flex-direction:column-reverse}.parts span{margin:.5rem 0 0}}
 .yhero h1 span{display:inline-block}
 dialog.wideplay{max-width:min(96vw,1100px)}dialog.wideplay video{height:auto;width:min(96vw,1100px);aspect-ratio:16/9}
 /* 8.bit.money: title screen */
@@ -477,5 +487,5 @@ const end=()=>{if(h.dataset.pt){delete h.dataset.pt;dispatchEvent(new Event('px-
 <div><h2>追蹤 YIELD</h2><ul><li><a href="https://www.youtube.com/@yield_tyea" target="_blank" rel="noopener">YouTube<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.instagram.com/yield_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.tiktok.com/@yield_tyea" target="_blank" rel="noopener">TikTok<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.threads.com/@yield_tyea" target="_blank" rel="noopener">Threads<span class="vh"> （另開新分頁）</span></a></li></ul></div>
 <div><h2>追蹤 8.bit.money</h2><ul><li><a href="https://www.instagram.com/8.bit.mone_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li></ul></div></div>
 <div class="legal"><span>本內容僅供教育分享，不構成任何投資建議。</span><span lang="en">For educational purposes only. Not investment advice.</span><span>© 2026 TYEA</span></div></footer>
-<script src="../../site.js?v=a87bae81"></script>
+<script src="../../site.js?v=e87330cc"></script>
 </body></html>

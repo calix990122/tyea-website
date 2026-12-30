@@ -124,24 +124,99 @@ if(!calm)$$('[data-lit]').forEach(el=>{
 const rail=$('.rail');
 if(rail&&!calm){const li=$$('li',rail);jobs.push(()=>{const r=rail.getBoundingClientRect(),y=innerHeight*.55-r.top;rail.style.setProperty('--play',clamp(y/r.height));let now=-1;li.forEach((x,k)=>{if(x.offsetTop<=y)now=k});if(y>r.height+40)now=-1;li.forEach((x,k)=>x.classList.toggle('now',k===now))})}
 
-// YIELD: a short film you play by scrolling.
-const film=$('.film');
-if(film){
-  const cv=$('canvas',film),cx=cv.getContext('2d'),pin=$('.pin2',film),N=+film.dataset.frames,fr=[];let started=false,shown=-1;
+// YIELD: a short film in five parts. One scroll plays one part at its own speed, however hard you scroll.
+const film=$('.film'),saver=navigator.connection&&navigator.connection.saveData;
+if(film&&!still&&!saver){
+  const cv=$('canvas',film),cx=cv.getContext('2d'),pin=$('.pin2',film),li=$$('.parts li',film),stops=[0,...film.dataset.stops.split(',').map(Number)],last=stops.length-1;
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=innerWidth*Math.min(2,devicePixelRatio||1)>1300?film.dataset.src:film.dataset.small;
+  let at=0,playing=false,queued=false,on=false,seen=false,jump=0,before=null,input=0,idle=0,leaving=false;
+  film.classList.add('live');root.style.overflowAnchor='none';
   const paint=()=>{
-    const want=calm?N-1:Math.round(clamp(through(film,pin)*1.06-.02)*(N-1));
-    // Frames are stacked eight to a picture.
-    const ok=i=>fr[i]&&fr[i].complete&&fr[i].naturalWidth;
-    let k=want;while(k>0&&!ok(k>>3))k--;
-    const im=fr[k>>3],iw=1120,ih=630;if(!ok(k>>3))return;
-    const d=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d),key=k+'/'+w+'/'+h;if(key===shown)return;shown=key;
+    if(v.readyState<2)return;
+    const d=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d),iw=v.videoWidth,ih=v.videoHeight;if(!w||!h)return;
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-    const cover=Math.max(w/iw,h/ih),fit=Math.min(w/iw,h/ih),s=cover/fit<1.18?cover:fit;
-    cx.fillStyle='#fcfae7';cx.fillRect(0,0,w,h);cx.drawImage(im,0,(k&7)*ih,iw,ih,(w-iw*s)/2,(h-ih*s)/2,iw*s,ih*s);
+    // Fill the screen when that only trims a little; otherwise show the whole picture and stretch its edges outward.
+    const wide=w/iw,tall=h/ih,s=wide>=tall?(wide/tall<1.16?wide:tall):(tall/wide<1.03?tall:wide),W=Math.ceil(iw*s),H=Math.ceil(ih*s),x=Math.floor((w-W)/2),y=Math.floor((h-H)/2);
+    cx.imageSmoothingQuality='high';cx.drawImage(v,x,y,W,H);
+    if(y>0){cx.drawImage(v,0,2,iw,1,x,0,W,y+1);cx.drawImage(v,0,ih-3,iw,1,x,y+H-1,W,h-y-H+1)}
+    if(x>0){cx.drawImage(v,2,0,1,ih,0,y,x+1,H);cx.drawImage(v,iw-3,0,1,ih,x+W-1,y,w-x-W+1,H)}
   };
-  const load=()=>{if(started)return;started=true;for(let i=calm?(N-1)>>3:0;i*8<N;i++){const im=new Image();im.onload=ask;im.src=film.dataset.src+String(i).padStart(2,'0')+'.webp';fr[i]=im}};
-  load();
-  jobs.push(paint);
+  const bars=()=>li.forEach((x,k)=>x.style.setProperty('--f',clamp((v.currentTime-stops[k])/(stops[k+1]-stops[k]-.05))));
+  const settle=()=>{film.classList.toggle('wait',on&&!playing);film.classList.toggle('end',at===last);bars()};
+  const run=()=>{
+    if(!playing)return;paint();bars();
+    if(v.currentTime>=stops[at]-.02){
+      if(queued&&at<last){queued=false;at++}else{queued=false;playing=false;v.pause();settle();return}
+    }
+    requestAnimationFrame(run);
+  };
+  const play=()=>{playing=true;settle();v.play().then(()=>requestAnimationFrame(run)).catch(()=>{if(!document.hidden)giveUp()})};
+  // No film to show (blocked or failed): a still picture, and the page scrolls as normal.
+  const giveUp=()=>{playing=false;film.classList.remove('live');unlock()};
+  const lock=()=>{
+    if(on||seen||!film.classList.contains('live'))return;on=true;root.classList.add('film-on');
+    if(at===0){at=1;play();setTimeout(()=>{if(on&&v.readyState<3&&v.currentTime<.05)giveUp()},6000)}else settle();
+  };
+  const unlock=()=>{on=false;root.classList.remove('film-on');film.classList.remove('wait')};
+  const finish=()=>{if(seen)return;const y=film.getBoundingClientRect(),extra=film.offsetHeight;seen=true;film.classList.add('seen');if(y.top<0){const k=extra-film.offsetHeight;scrollTo({top:scrollY-Math.min(k,-y.top),behavior:'instant'})}playing=false;v.pause();v.currentTime=stops[last]};
+  // Glide the page off the film, down to what follows or back up to what came before.
+  const leave=dir=>{
+    if(leaving)return;leaving=true;const a=scrollY+film.getBoundingClientRect().top;
+    if(dir>0){at=last;finish()}
+    const from=dir>0?scrollY:a,to=dir>0?scrollY+film.getBoundingClientRect().bottom-72:a-innerHeight*.55,t0=performance.now();
+    if(dir<0)root.classList.remove('film-on');
+    const go=t=>{const k=clamp((t-t0)/650);scrollTo({top:from+(to-from)*ease(k),behavior:'instant'});if(k<1)requestAnimationFrame(go);else{before=film.getBoundingClientRect().top;unlock();leaving=false;if(dir<0){v.pause();playing=false;queued=false;at=0;v.currentTime=0}}};
+    requestAnimationFrame(go);
+  };
+  const step=dir=>{
+    if(!on||leaving||$('dialog[open]'))return;
+    if(dir>0){
+      if(playing){if((v.currentTime-stops[at-1])/(stops[at]-stops[at-1])>.5)queued=true;return}
+      if(at>=last)return leave(1);
+      at++;play();
+    }else{
+      if(at<=1)return leave(-1);
+      playing=false;queued=false;v.pause();at--;v.currentTime=stops[at];
+    }
+  };
+  v.addEventListener('seeked',()=>{paint();settle()});v.addEventListener('loadeddata',paint);v.addEventListener('error',giveUp);
+  addEventListener('resize',()=>{if(!playing)paint()});
+  document.addEventListener('visibilitychange',()=>{if(!playing)return;if(document.hidden)v.pause();else play()});
+
+  // One push of a wheel or trackpad is one step. Its glide afterwards doesn't count, until it stops, turns, or clearly speeds up again.
+  let heard=0,force=0,way=0,began=0;
+  addEventListener('wheel',e=>{
+    if(e.ctrlKey)return;const now=performance.now(),d=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?innerHeight:1),size=Math.abs(d);input=now;
+    const fresh=now-heard>200||(d&&Math.sign(d)!==way)||(now-began>400&&size>force*1.8+12);
+    heard=now;force=fresh?size:force*.7+size*.3;if(d)way=Math.sign(d);if(fresh)began=now;
+    if(!on)return;if(e.cancelable)e.preventDefault();if(fresh&&size>1)step(way);
+  },{passive:false});
+  let ty=null;
+  addEventListener('touchstart',e=>{ty=e.touches.length===1?e.touches[0].clientY:null},{passive:true});
+  addEventListener('touchmove',e=>{input=performance.now();if(on&&e.touches.length===1&&e.cancelable)e.preventDefault()},{passive:false});
+  addEventListener('touchend',e=>{if(on&&ty!==null){const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>30)step(Math.sign(d))}ty=null},{passive:true});
+  addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key,button=e.target.closest&&e.target.closest('a,button,input,dialog'),dir=k===' '&&!button?(e.shiftKey?-1:1):{PageDown:1,ArrowDown:1,PageUp:-1,ArrowUp:-1}[k];
+    if(dir){input=performance.now();if(on&&!document.querySelector('dialog[open]')){e.preventDefault();if(!e.repeat)step(dir)}}
+    else if(on&&(k==='End'||k==='Home'||k==='Escape')&&!document.querySelector('dialog[open]')){jump=performance.now();finish();unlock()}
+    else if(k==='End')jump=performance.now();
+  });
+  // A link to another spot on the page, or tabbing out of the film, always gets through.
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="#"]');if(a&&a.pathname===location.pathname){jump=performance.now();if(on){at=last;finish();unlock()}}},true);
+  document.addEventListener('focusin',e=>{if(on&&!leaving&&!film.contains(e.target)&&!e.target.closest('.top,dialog')){finish();unlock()}});
+
+  // Scrolling down onto the film starts it. Arriving from below, or by a link, shows the finished logo instead.
+  const look=()=>{
+    const r=film.getBoundingClientRect(),was=before;before=r.top;if(seen||on||leaving||!film.classList.contains('live'))return;
+    if(was===null&&r.top<-8){finish();return}
+    if(r.bottom<=innerHeight*.5){finish();return}
+    if(r.top<=0&&(was===null||was>=r.top)){
+      const now=performance.now();if(now-jump<2000)return;
+      if(now-input<3000)lock();else{clearTimeout(idle);idle=setTimeout(()=>{if(film.getBoundingClientRect().top<=0&&!seen)lock()},150)}
+    }
+  };
+  addEventListener('scroll',look,{passive:true});requestAnimationFrame(look);
+  const goal=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(goal){finish();goal.scrollIntoView({behavior:'instant'})}
 }
 
 // 8.bit.money: skyline slides, covers pop in.
@@ -212,7 +287,7 @@ $$('.clock').forEach(c=>{
 addEventListener('load',()=>{
   if(navigator.connection&&navigator.connection.saveData)return;
   const r=document.body.dataset.root;
-  setTimeout(()=>['img/ep3-s.webp','img/ep2-s.webp','img/ep1-s.webp','reel/00.webp','globe.json'].forEach(f=>{if(f.endsWith('json'))fetch(r+f).catch(()=>{});else new Image().src=r+f}),600);
+  setTimeout(()=>['img/ep3-s.webp','img/ep2-s.webp','img/ep1-s.webp','globe.json'].forEach(f=>{if(f.endsWith('json'))fetch(r+f).catch(()=>{});else new Image().src=r+f}),600);
 });
 
 // Fetch 8.bit.money as soon as someone points at a link to it, so its page change starts right away.

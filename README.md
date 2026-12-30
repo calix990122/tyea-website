@@ -3,7 +3,7 @@
 **Since 30 December 2026 the live site is the plain HTML site in `site/`.** Vercel serves that folder as it is (`vercel.json`), with no install or build step. Every push to `main` goes live.
 
 - **Text, episodes, videos, the news show:** edit `site-src/build.py` (English and 繁中 sit side by side), then run `python3 site-src/build.py` (needs Python 3.12+ and Pillow) and commit `site/` with it. Never edit the `.html` files by hand: the next build overwrites them.
-- **Looks and behaviour:** `site/site.css`, `site/motion.css`, `site/site.js`. The build copies the two CSS files and the small covers into every page, so run it after changing them. Pictures are in `site/img/`, videos in `site/v/`, the YIELD opening film's frames in `site/reel/`.
+- **Looks and behaviour:** `site/site.css`, `site/motion.css`, `site/site.js`. The build copies the two CSS files and the small covers into every page, so run it after changing them. Pictures are in `site/img/`, videos in `site/v/`, the YIELD opening film in `site/v/opening-1080.mp4` (`-720` for phones). Its five scroll parts end at the seconds in `data-stops` in `build.py`.
 - **A new YIELD episode:** add an entry to `E` in `site-src/build.py` (copy episode 3's), and the news banner, lists and loops that name episodes `3,2,1`. Add `site/img/epN.webp` (1280×720), `epN-s.webp` (720×405) and `site/img/share/epN.jpg` (1280×720), plus each Short's cover in `site/img/shorts/`.
 - **A pin on the home globe:** add an entry to `PLACES` in `site-src/build.py`. Only pin places really said in a published video, with the second they come up.
 - **The site's address** is `BASE` in `site-src/build.py`. Change it when the site gets its own domain.
