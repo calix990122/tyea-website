@@ -336,11 +336,14 @@ def news(p):
     for n,a,b,c,d in RUN:
         k=n/60;ln=t(f'{n} seconds',f'{n} 秒') if n<60 else t('1 minute','1 分鐘') if n<75 else t(f'{round(k)} minutes',f'{round(k)} 分鐘')
         seg+=f'<li data-s="{n}" style="--s:{n}"><span>{t("about ","約 ")}{ln}</span><h3>{t(a,b)}</h3><p>{t(c,d)}</p></li>'
-    body=f'''<section class="f-mint tenhead closed taped">{soon(p)}<div class="shut"><h1 lang="en">{SHOW}</h1><p class="tag10">{t(TAG)}</p></div>{tape(p,"x1")}{tape(p,"x2")}{tape(p,"x3")}</section>
+    body=f'''<section class="f-mint tenhead closed taped">{soon(p)}<div class="shut"><h1 lang="en">{SHOW}</h1><p class="tag10">{t(TAG)}</p></div>{tape(p,"x1")}{tape(p,"x2")}{tape(p,"x3")}{tape(p,"x4")}{tape(p,"x5")}{tape(p,"x6")}</section>
 <div class="corners" aria-hidden="true">{tape(p,"c1")}{tape(p,"c2")}</div>
 <section class="f-mint tenintro"><p class="lead">{t('A news show in English for teenagers anywhere, made to be played in class. It covers money and business: what happened, why, and what it changes for you.','給世界各地青少年的英文新聞節目，為課堂播放而設計。只講金錢與商業：發生了什麼事、為什麼，跟你有什麼關係。')}</p><div class="btns"><a class="btn" href="{tell(p)}">{t('Email us to hear when it’s out','寫信給我們，上線時通知你')}</a><a class="btn alt" href="{p.u('schools/index.html')}">{t('For teachers','給老師')}</a></div></section>
+<div class="seam" aria-hidden="true">{tape(p,"s1")}{tape(p,"s2")}</div>
 <section class="f-green rundown"><div class="split"><div class="hold"><h2>{t('The plan for 10 minutes','這 10 分鐘的規劃')}</h2>{clock('scroll')}</div><ol class="segs">{seg}</ol></div></section>
+<div class="seam" aria-hidden="true">{tape(p,"s1")}{tape(p,"s2")}</div>
 <section><div class="head"><h2>{t('Made to be played in class','為課堂播放而設計')}</h2></div>{plan10(p)}</section>
+<div class="seam" aria-hidden="true">{tape(p,"s1")}{tape(p,"s2")}</div>
 <section class="f-cream"><div class="split"><h2>{t('Watch something now','現在就能看的')}</h2><div class="stack"><p class="lead">{t('YIELD is a 20-minute conversation with someone who works in finance or business. 8.bit.money is one money question a day, in pixel art.','YIELD 是和金融與商業工作者的 20 分鐘對談。8.bit.money 是每天一個金錢問題的像素短片。')}</p><div class="btns"><a class="btn" href="{p.u('yield/index.html')}">{t('Watch YIELD','看 YIELD')}</a><a class="btn alt" href="{p.u('8bitmoney/index.html')}">{t('Play 8.bit.money','玩 8.bit.money')}</a></div></div></div></section>'''
     page(p,t('10 Bucks Says, coming soon: TYEA','10 Bucks Says，敬請期待：TYEA'),t('A 10-minute money and business news show in English, made for classrooms. Coming soon.','為課堂設計的十分鐘英文財經新聞節目，敬請期待。'),body,'bulletin')
 
