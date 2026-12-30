@@ -484,7 +484,7 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .edge>.t3{--r:-24deg;left:91%;top:62%}
 @media(max-width:800px){.tape{--h:34px}.edge{padding-bottom:6.5rem}.edge>.t3{--r:5deg;left:50%;top:auto;bottom:1.8rem}
 .tenband{padding-top:7.5rem;padding-bottom:9rem}.tenband .shut{max-width:none;margin-top:5.5rem}.tenband .t1{--r:-24deg}.tenband .t2{--r:21deg}}
-@media(prefers-reduced-motion:no-preference){.tape p{animation:tape 1s linear .25s backwards}.t2 p{animation-delay:.6s}.js .tenband:not(.in) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
+@media(prefers-reduced-motion:no-preference){.tape p{animation:tape .6s linear backwards}.t2 p{animation-delay:.15s}.t4 p{animation-delay:.25s}.js .tenband:not(.in) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
 /* the strips are far wider than the screen, so most of the time goes to the middle part people see */
 @keyframes tape{from{clip-path:inset(0 100% 0 0)}10%{clip-path:inset(0 74% 0 0);animation-timing-function:cubic-bezier(.3,.2,.6,.9)}88%{clip-path:inset(0 24% 0 0)}to{clip-path:inset(0)}}
 /* the show's own page: the whole first screen is sealed, and tape stays across the corners all the way down */
@@ -498,7 +498,7 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .corners .c1{--r:45deg;top:calc(var(--h)*1.6);right:calc(var(--h)*1.6);translate:50% 0}
 .corners .c2{--r:-45deg;bottom:calc(var(--h)*1.6);right:calc(var(--h)*1.6);translate:50% 0}
 @media(max-width:800px){.tenhead.closed h1{white-space:normal;font-size:min(24vw,15svh)}.closed .x1{--r:-32deg;top:calc(73% - var(--h)/2)}.closed .x2{--r:29deg;top:calc(73% - var(--h)/2)}}
-@media(prefers-reduced-motion:no-preference){.x1 p{animation-delay:.1s}.x2 p{animation-delay:.25s}.x3 p{animation-delay:.4s}.x4 p{animation-delay:.55s}.x5 p{animation-delay:.65s}.x6 p{animation-delay:.75s}.corners p{animation-delay:.9s}
+@media(prefers-reduced-motion:no-preference){.x2 p{animation-delay:.08s}.x3 p{animation-delay:.16s}.x4 p{animation-delay:.22s}.x5 p{animation-delay:.28s}.x6 p{animation-delay:.32s}.corners p{animation-delay:.36s}
 /* arriving from another page: no tape until the three bars are gone, then it goes on strip by strip */
 [data-pt] :is(.closed,.corners,.seam) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
 /* locked down: tape of different widths over the title and corners too, and over every join further down */
@@ -509,6 +509,7 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .seam{position:relative;height:0;z-index:3;overflow-x:clip;overflow-y:visible}.seam .tape{--h:clamp(40px,5.2vw,84px);top:calc(var(--h)*-.5)}
 .seam .s1{--r:-2.5deg}.seam .s2{--r:3deg}
 @media(max-width:800px){.closed .x4{top:42%}.closed .x5{left:5%;top:6%}.closed .x6{left:92%;top:44%}}
+.when{width:max-content;max-width:100%;background:#ffd60a;color:#0a0a0a;font:800 clamp(1.15rem,1.7vw,1.6rem)/1.2 var(--disp);padding:.4rem .75rem;margin:0 0 1.1rem}.stack .when{margin:1rem auto 0}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -520,7 +521,7 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 <section class="phead"><h1>不必等到 22 歲，才獨自摸索怎麼管錢</h1><p class="lead">Taiwan Youth Economics Academy（TYEA）是由學生主導的計畫，用青少年真的會看的形式，教學校從來不教的個人理財與經濟學。</p></section>
 <section class="f-orange"><div class="split"><div class="deep stack"><h2>創辦人的話</h2><p><b>呂乘曦 Calix Lu</b><br>TYEA 創辦人、YIELD 主持人</p></div><div class="stack"><p class="note">我創辦 YIELD，是因為學校花了好幾年教微積分，卻幾乎沒花時間教貸款怎麼算、稅怎麼繳、投資實際上怎麼運作，而我不希望身邊的朋友到了 22 歲，才第一次獨自摸索怎麼管錢。我自己也很害怕長大成人之後，還不知道該怎麼管理自己的錢。</p><p class="note">我個性內向，所以寫信給企業高層，然後在鏡頭前訪問他們，是這個計畫最難的部分，也是我學到最多的部分。最讓我意外的是，只要問題問得清楚、功課做足，再忙的人也很願意回答學生的問題。</p><p class="note">接下來，我想邀請更多台灣以外的來賓，也想讓這些影片走進教室。</p></div></div></section>
 <section><dl class="facts"><div><dt>TYEA 創立</dt><dd>2026</dd></div><div><dt>集 YIELD 已上線</dt><dd>3</dd></div><div><dt>支 YouTube 短影音</dt><dd>10</dd></div><div><dt>YIELD 鎖定的觀眾年齡</dt><dd>13–20</dd></div></dl></section>
-<section style="padding-top:0"><div class="split"><h2>一集一集做出來</h2><ol class="line"><li><time>接下來</time><div><h3><a href="../../zh/10-bucks-says/">10 Bucks Says：十分鐘財經新聞節目</a></h3><p>英文節目，為課堂而做，敬請期待。</p></div></li><li><time>2026 年 12 月 23 日</time><div><h3><a href="../../zh/yield/episodes/ep3-ray-yang-climate-economics/">第 3 集：楊睿中</a></h3><p>國立臺灣大學經濟學系副教授</p></div></li><li><time>2026 年 10 月 26 日</time><div><h3><a href="../../zh/yield/episodes/ep2-daniel-tseng-corning/">第 2 集：曾崇凱</a></h3><p>康寧顯示科技中國總裁兼總經理</p></div></li><li><time>2026 年 9 月 28 日</time><div><h3><a href="../../zh/yield/episodes/ep1-eric-lin-reits/">第 1 集：林超驊</a></h3><p>樂富一號 REIT 總經理</p></div></li><li><time>2026</time><div><h3>TYEA 與 YIELD 誕生</h3><p>呂乘曦開始和金融與商業領域的工作者錄製對談。8.bit.money 在 10 月加入。</p></div></li></ol></div></section>
+<section style="padding-top:0"><div class="split"><h2>一集一集做出來</h2><ol class="line"><li><time>接下來</time><div><h3><a href="../../zh/10-bucks-says/">10 Bucks Says：十分鐘財經新聞節目</a></h3><p>英文節目，為課堂而做，2027 年 3 月上線。</p></div></li><li><time>2026 年 12 月 23 日</time><div><h3><a href="../../zh/yield/episodes/ep3-ray-yang-climate-economics/">第 3 集：楊睿中</a></h3><p>國立臺灣大學經濟學系副教授</p></div></li><li><time>2026 年 10 月 26 日</time><div><h3><a href="../../zh/yield/episodes/ep2-daniel-tseng-corning/">第 2 集：曾崇凱</a></h3><p>康寧顯示科技中國總裁兼總經理</p></div></li><li><time>2026 年 9 月 28 日</time><div><h3><a href="../../zh/yield/episodes/ep1-eric-lin-reits/">第 1 集：林超驊</a></h3><p>樂富一號 REIT 總經理</p></div></li><li><time>2026</time><div><h3>TYEA 與 YIELD 誕生</h3><p>呂乘曦開始和金融與商業領域的工作者錄製對談。8.bit.money 在 10 月加入。</p></div></li></ol></div></section>
 <section class="f-ink"><div class="head"><h2>我們堅持的事</h2></div><ul class="pairs"><li><h3>免費，而且有兩種語言</h3><p>TYEA 做的內容都不用錢，YIELD 每一集都附中英雙語字幕。</p></li><li><h3>講真實的機制，不炒作</h3><p>在 YIELD，由實際做這些事的人來講 REIT 是什麼、第一份薪水去了哪裡；在 8.bit.money，一次講懂一個機制。</p></li><li><h3>持續的系列，不是一次性的活動</h3><p>YIELD 每一集都用同樣的形式，8.bit.money 每天一支新影片。</p></li><li><h3>放眼國際，扎根台灣</h3><p>來賓的目標比例約為八成國際、兩成台灣，而每一集都為台灣的學生而做。</p></li></ul></section>
 </main>
 
@@ -530,5 +531,5 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 <div><h2>追蹤 YIELD</h2><ul><li><a href="https://www.youtube.com/@yield_tyea" target="_blank" rel="noopener">YouTube<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.instagram.com/yield_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.tiktok.com/@yield_tyea" target="_blank" rel="noopener">TikTok<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.threads.com/@yield_tyea" target="_blank" rel="noopener">Threads<span class="vh"> （另開新分頁）</span></a></li></ul></div>
 <div><h2>追蹤 8.bit.money</h2><ul><li><a href="https://www.instagram.com/8.bit.mone_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li></ul></div></div>
 <div class="legal"><span>本內容僅供教育分享，不構成任何投資建議。</span><span lang="en">For educational purposes only. Not investment advice.</span><span>© 2026 TYEA</span></div></footer>
-<script src="../../site.js?v=f1d5b679"></script>
+<script src="../../site.js?v=4216540a"></script>
 </body></html>

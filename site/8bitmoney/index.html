@@ -484,7 +484,7 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .edge>.t3{--r:-24deg;left:91%;top:62%}
 @media(max-width:800px){.tape{--h:34px}.edge{padding-bottom:6.5rem}.edge>.t3{--r:5deg;left:50%;top:auto;bottom:1.8rem}
 .tenband{padding-top:7.5rem;padding-bottom:9rem}.tenband .shut{max-width:none;margin-top:5.5rem}.tenband .t1{--r:-24deg}.tenband .t2{--r:21deg}}
-@media(prefers-reduced-motion:no-preference){.tape p{animation:tape 1s linear .25s backwards}.t2 p{animation-delay:.6s}.js .tenband:not(.in) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
+@media(prefers-reduced-motion:no-preference){.tape p{animation:tape .6s linear backwards}.t2 p{animation-delay:.15s}.t4 p{animation-delay:.25s}.js .tenband:not(.in) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
 /* the strips are far wider than the screen, so most of the time goes to the middle part people see */
 @keyframes tape{from{clip-path:inset(0 100% 0 0)}10%{clip-path:inset(0 74% 0 0);animation-timing-function:cubic-bezier(.3,.2,.6,.9)}88%{clip-path:inset(0 24% 0 0)}to{clip-path:inset(0)}}
 /* the show's own page: the whole first screen is sealed, and tape stays across the corners all the way down */
@@ -498,7 +498,7 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .corners .c1{--r:45deg;top:calc(var(--h)*1.6);right:calc(var(--h)*1.6);translate:50% 0}
 .corners .c2{--r:-45deg;bottom:calc(var(--h)*1.6);right:calc(var(--h)*1.6);translate:50% 0}
 @media(max-width:800px){.tenhead.closed h1{white-space:normal;font-size:min(24vw,15svh)}.closed .x1{--r:-32deg;top:calc(73% - var(--h)/2)}.closed .x2{--r:29deg;top:calc(73% - var(--h)/2)}}
-@media(prefers-reduced-motion:no-preference){.x1 p{animation-delay:.1s}.x2 p{animation-delay:.25s}.x3 p{animation-delay:.4s}.x4 p{animation-delay:.55s}.x5 p{animation-delay:.65s}.x6 p{animation-delay:.75s}.corners p{animation-delay:.9s}
+@media(prefers-reduced-motion:no-preference){.x2 p{animation-delay:.08s}.x3 p{animation-delay:.16s}.x4 p{animation-delay:.22s}.x5 p{animation-delay:.28s}.x6 p{animation-delay:.32s}.corners p{animation-delay:.36s}
 /* arriving from another page: no tape until the three bars are gone, then it goes on strip by strip */
 [data-pt] :is(.closed,.corners,.seam) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
 /* locked down: tape of different widths over the title and corners too, and over every join further down */
@@ -509,6 +509,7 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .seam{position:relative;height:0;z-index:3;overflow-x:clip;overflow-y:visible}.seam .tape{--h:clamp(40px,5.2vw,84px);top:calc(var(--h)*-.5)}
 .seam .s1{--r:-2.5deg}.seam .s2{--r:3deg}
 @media(max-width:800px){.closed .x4{top:42%}.closed .x5{left:5%;top:6%}.closed .x6{left:92%;top:44%}}
+.when{width:max-content;max-width:100%;background:#ffd60a;color:#0a0a0a;font:800 clamp(1.15rem,1.7vw,1.6rem)/1.2 var(--disp);padding:.4rem .75rem;margin:0 0 1.1rem}.stack .when{margin:1rem auto 0}
 </style>
 <script>document.documentElement.classList.add('js')</script><script>addEventListener('pagereveal',e=>{const v=e.viewTransition,h=document.documentElement;if(!v)return;h.dataset.pt='on';
 const end=()=>{if(h.dataset.pt){delete h.dataset.pt;dispatchEvent(new Event('px-reveal'))}};v.ready.catch(end);v.finished.then(end,end);setTimeout(end,3000)})</script>
@@ -533,5 +534,5 @@ const end=()=>{if(h.dataset.pt){delete h.dataset.pt;dispatchEvent(new Event('px-
 <div><h2>Follow YIELD</h2><ul><li><a href="https://www.youtube.com/@yield_tyea" target="_blank" rel="noopener">YouTube<span class="vh"> (opens in a new tab)</span></a></li><li><a href="https://www.instagram.com/yield_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> (opens in a new tab)</span></a></li><li><a href="https://www.tiktok.com/@yield_tyea" target="_blank" rel="noopener">TikTok<span class="vh"> (opens in a new tab)</span></a></li><li><a href="https://www.threads.com/@yield_tyea" target="_blank" rel="noopener">Threads<span class="vh"> (opens in a new tab)</span></a></li></ul></div>
 <div><h2>Follow 8.bit.money</h2><ul><li><a href="https://www.instagram.com/8.bit.mone_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> (opens in a new tab)</span></a></li></ul></div></div>
 <div class="legal"><span>For educational purposes only. Not investment advice.</span><span lang="zh-Hant-TW">本內容僅供教育分享，不構成任何投資建議。</span><span>© 2026 TYEA</span></div></footer>
-<script src="../site.js?v=f1d5b679"></script>
+<script src="../site.js?v=4216540a"></script>
 </body></html>
