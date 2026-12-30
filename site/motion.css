@@ -165,28 +165,18 @@ img[style*="data:image"]{background-size:100% 100%}
 .show10{font-size:clamp(2.8rem,6.6vw,6.6rem);line-height:.9}
 .bulletin .news:hover b{background:var(--ink);color:var(--paper)}.bulletin .news b{color:var(--ink)}
 
-/* the way to 8.bit.money: a night-sky sheet that moves in frames, like the videos */
-@property --pt{syntax:"<number>";inherits:true;initial-value:0}
-.pt{position:fixed;inset:0;z-index:9000;visibility:hidden;pointer-events:none;contain:strict}
-.pt-sheet{position:absolute;inset:0;display:grid;place-items:center;background:var(--night);color:#fff1e8;clip-path:inset(0 0 calc((1 - var(--pt))*100%) 0)}
-.pt-label{display:grid;justify-items:center;gap:1.25rem;text-align:center}
-.pt-label small{font:600 .875rem/1.3 var(--disp);color:#c2c3c7}
-.pt-label span{display:block;overflow:clip;padding-block:.04em .12em}
-.pt-label b{display:block;font:700 clamp(2.5rem,1.3rem + 4.6vw,5.75rem)/.98 var(--disp);letter-spacing:-.02em}
-.pt-label b::after{content:"";display:inline-block;width:.42em;height:.1em;margin-left:.12em;background:var(--gold);animation:blink .9s steps(1) infinite}
-.pt-label i{width:min(9rem,36vw);height:4px;background:var(--gold);transform-origin:0 50%}
-.pt s{position:absolute;inset-inline:0;top:calc(var(--pt)*100%);height:16px;background:repeating-conic-gradient(var(--night) 0 25%,transparent 0 50%) 0 0/16px 16px}
+/* opening 8.bit.money: the same three bars, as pixel art. They step in over the old page, and step off the new one. */
+.pt{position:fixed;inset:0;z-index:9000;visibility:hidden;pointer-events:none}
+.pt i{--b:clamp(12px,1.7vw,24px);position:absolute;left:calc(var(--b)*-8);right:calc(var(--b)*-8);top:0;height:33.4%}
+.pt i::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b)*2) calc(var(--b)*2)}
+.pt i::after{content:"";position:absolute;inset:0 calc(var(--b)*2);background:linear-gradient(90deg,var(--c) calc(var(--b)*4),#fff1e8 0 calc(var(--b)*5),var(--navy) 0 calc(100% - var(--b)*5),#fff1e8 0 calc(100% - var(--b)*4),var(--c) 0)}
+.pt i:nth-child(1){--c:var(--gold)}.pt i:nth-child(2){--c:#ff004d;top:33.3%}.pt i:nth-child(3){--c:#00e436;top:66.6%}
+@media(prefers-reduced-motion:no-preference){
 [data-pt] .pt{visibility:visible}
-:is([data-pt=cover],[data-pt=hold],[data-pt=arrive]) .pt{pointer-events:auto;cursor:progress}
-[data-pt=cover] .pt{animation:pt-cover .6s steps(9,jump-end) both}
-:is([data-pt=hold],[data-pt=arrive]) .pt{--pt:1}
-[data-pt=reveal] .pt{animation:pt-lift .7s steps(10,jump-end) both}
-:is([data-pt=cover],[data-pt=hold]) .pt-label b{animation:pt-rise .5s steps(5,jump-end) .22s both}
-:is([data-pt=cover],[data-pt=hold]) .pt-label i{animation:pt-rule .45s steps(8,jump-end) .3s both}
-[data-pt=reveal] .pt-label{animation:pt-out .62s steps(6,jump-end) both}
-@keyframes pt-cover{from{--pt:0}to{--pt:1}}
-@keyframes pt-lift{from{--pt:1}to{--pt:0}}
-@keyframes pt-rise{from{transform:translateY(108%)}}
-@keyframes pt-rule{from{transform:scaleX(0)}}
-@keyframes pt-out{to{transform:translateY(-16vh);opacity:0}}
-@media(prefers-reduced-motion:reduce){.pt{display:none}}
+[data-pt] .pt i:nth-child(1){view-transition-name:px1}[data-pt] .pt i:nth-child(2){view-transition-name:px2}[data-pt] .pt i:nth-child(3){view-transition-name:px3}
+.px8::view-transition-new(root){animation:px-swap .9s both}
+.px8::view-transition-new(px1),.px8::view-transition-new(px2),.px8::view-transition-new(px3){mix-blend-mode:normal;animation:px-bar .8s .05s both}
+.px8::view-transition-new(px2){animation-delay:0s}.px8::view-transition-new(px3){animation-delay:.1s}
+}
+@keyframes px-swap{0%,49.9%{opacity:0}50%,to{opacity:1}}
+@keyframes px-bar{0%{transform:translateX(-100%);animation-timing-function:steps(9,jump-end)}40%{transform:none;animation-timing-function:linear}60%{transform:none;animation-timing-function:steps(9,jump-end)}to{transform:translateX(100%)}}

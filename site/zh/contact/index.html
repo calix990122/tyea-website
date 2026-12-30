@@ -438,36 +438,26 @@ img[style*="data:image"]{background-size:100% 100%}
 .show10{font-size:clamp(2.8rem,6.6vw,6.6rem);line-height:.9}
 .bulletin .news:hover b{background:var(--ink);color:var(--paper)}.bulletin .news b{color:var(--ink)}
 
-/* the way to 8.bit.money: a night-sky sheet that moves in frames, like the videos */
-@property --pt{syntax:"<number>";inherits:true;initial-value:0}
-.pt{position:fixed;inset:0;z-index:9000;visibility:hidden;pointer-events:none;contain:strict}
-.pt-sheet{position:absolute;inset:0;display:grid;place-items:center;background:var(--night);color:#fff1e8;clip-path:inset(0 0 calc((1 - var(--pt))*100%) 0)}
-.pt-label{display:grid;justify-items:center;gap:1.25rem;text-align:center}
-.pt-label small{font:600 .875rem/1.3 var(--disp);color:#c2c3c7}
-.pt-label span{display:block;overflow:clip;padding-block:.04em .12em}
-.pt-label b{display:block;font:700 clamp(2.5rem,1.3rem + 4.6vw,5.75rem)/.98 var(--disp);letter-spacing:-.02em}
-.pt-label b::after{content:"";display:inline-block;width:.42em;height:.1em;margin-left:.12em;background:var(--gold);animation:blink .9s steps(1) infinite}
-.pt-label i{width:min(9rem,36vw);height:4px;background:var(--gold);transform-origin:0 50%}
-.pt s{position:absolute;inset-inline:0;top:calc(var(--pt)*100%);height:16px;background:repeating-conic-gradient(var(--night) 0 25%,transparent 0 50%) 0 0/16px 16px}
+/* opening 8.bit.money: the same three bars, as pixel art. They step in over the old page, and step off the new one. */
+.pt{position:fixed;inset:0;z-index:9000;visibility:hidden;pointer-events:none}
+.pt i{--b:clamp(12px,1.7vw,24px);position:absolute;left:calc(var(--b)*-8);right:calc(var(--b)*-8);top:0;height:33.4%}
+.pt i::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b)*2) calc(var(--b)*2)}
+.pt i::after{content:"";position:absolute;inset:0 calc(var(--b)*2);background:linear-gradient(90deg,var(--c) calc(var(--b)*4),#fff1e8 0 calc(var(--b)*5),var(--navy) 0 calc(100% - var(--b)*5),#fff1e8 0 calc(100% - var(--b)*4),var(--c) 0)}
+.pt i:nth-child(1){--c:var(--gold)}.pt i:nth-child(2){--c:#ff004d;top:33.3%}.pt i:nth-child(3){--c:#00e436;top:66.6%}
+@media(prefers-reduced-motion:no-preference){
 [data-pt] .pt{visibility:visible}
-:is([data-pt=cover],[data-pt=hold],[data-pt=arrive]) .pt{pointer-events:auto;cursor:progress}
-[data-pt=cover] .pt{animation:pt-cover .6s steps(9,jump-end) both}
-:is([data-pt=hold],[data-pt=arrive]) .pt{--pt:1}
-[data-pt=reveal] .pt{animation:pt-lift .7s steps(10,jump-end) both}
-:is([data-pt=cover],[data-pt=hold]) .pt-label b{animation:pt-rise .5s steps(5,jump-end) .22s both}
-:is([data-pt=cover],[data-pt=hold]) .pt-label i{animation:pt-rule .45s steps(8,jump-end) .3s both}
-[data-pt=reveal] .pt-label{animation:pt-out .62s steps(6,jump-end) both}
-@keyframes pt-cover{from{--pt:0}to{--pt:1}}
-@keyframes pt-lift{from{--pt:1}to{--pt:0}}
-@keyframes pt-rise{from{transform:translateY(108%)}}
-@keyframes pt-rule{from{transform:scaleX(0)}}
-@keyframes pt-out{to{transform:translateY(-16vh);opacity:0}}
-@media(prefers-reduced-motion:reduce){.pt{display:none}}
+[data-pt] .pt i:nth-child(1){view-transition-name:px1}[data-pt] .pt i:nth-child(2){view-transition-name:px2}[data-pt] .pt i:nth-child(3){view-transition-name:px3}
+.px8::view-transition-new(root){animation:px-swap .9s both}
+.px8::view-transition-new(px1),.px8::view-transition-new(px2),.px8::view-transition-new(px3){mix-blend-mode:normal;animation:px-bar .8s .05s both}
+.px8::view-transition-new(px2){animation-delay:0s}.px8::view-transition-new(px3){animation-delay:.1s}
+}
+@keyframes px-swap{0%,49.9%{opacity:0}50%,to{opacity:1}}
+@keyframes px-bar{0%{transform:translateX(-100%);animation-timing-function:steps(9,jump-end)}40%{transform:none;animation-timing-function:linear}60%{transform:none;animation-timing-function:steps(9,jump-end)}to{transform:translateX(100%)}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="" data-root="../../">
-<div class="pt" aria-hidden="true"><div class="pt-sheet"><div class="pt-label"><small>TYEA</small><span><b>8.bit.money</b></span><i></i></div></div><s></s></div><a class="skip" href="#main">跳到主要內容</a>
+<a class="skip" href="#main">跳到主要內容</a>
 <a class="news" href="../../zh/yield/episodes/ep3-ray-yang-climate-economics/"><b>最新一集</b><span>氣候變遷，關我的薪水什麼事？經濟學者用 174 國的資料算給你看</span><u>觀看</u></a><header class="top"><a class="brand" href="../../zh/" aria-label="TYEA, 首頁"><svg viewBox="0 0 562 563" aria-hidden="true"><path fill="currentColor" d="M264.7 561.9C210.6 558.7 156.1 538.8 113.1 506.7C100.4 497.2 82.0 481.2 82.0 479.7C82.0 479.0 110.9 478.9 175.5 479.3L269.0 479.8L269.0 446.1L269.0 412.3L284.8 411.7C297.3 411.3 302.4 410.6 309.8 408.6C330.0 403.0 344.6 395.5 360.3 382.7C363.6 379.9 365.4 379.1 366.3 379.8C381.5 391.8 485.0 477.4 485.0 478.0C485.0 479.1 468.6 494.2 459.4 501.6C455.6 504.7 446.5 511.2 439.2 516.0C398.4 543.2 352.6 558.5 300.8 562.0C285.1 563.1 283.4 563.1 264.7 561.9ZM43.9 433.0C22.0 398.1 8.5 361.8 2.4 320.8C0.2 306.2 -0.5 272.1 0.9 256.4C5.3 210.1 20.4 166.3 45.1 128.5L51.0 119.5L51.0 157.2L51.0 195.0L103.3 195.0C132.1 195.0 162.4 195.3 170.7 195.6L185.7 196.3L179.7 204.1L173.7 212.0L112.3 212.0L51.0 212.0L51.0 250.8C51.0 272.1 50.7 300.2 50.3 313.2L49.7 337.0L105.7 337.0L161.7 337.0L166.4 345.0C168.9 349.4 171.0 353.2 171.0 353.5C171.0 353.8 144.0 354.0 111.0 354.0L51.0 354.0L50.8 398.8L50.5 443.5L43.9 433.0ZM537.2 284.3L525.0 283.9L525.0 248.0L525.0 212.0L458.0 212.0L391.1 212.0L387.9 207.4C386.2 204.9 383.4 201.3 381.8 199.4L378.8 196.0L383.9 196.0L389.0 196.0L389.0 133.5L389.0 71.0L328.2 70.9C294.8 70.8 228.9 70.4 181.6 70.1L95.8 69.5L104.7 62.3C131.8 40.4 167.6 21.5 200.9 11.5C226.1 4.0 246.2 0.9 275.0 0.3C301.0 -0.3 316.9 1.0 338.2 5.4C425.3 23.5 499.3 82.9 536.1 164.0C552.1 199.4 562.0 242.2 562.0 276.1L562.0 285.0L555.8 284.8C552.3 284.7 544.0 284.4 537.2 284.3Z"></path><path fill="#ff751f" d="M51.0 417.0L51.0 355.0L112.2 354.8L173.5 354.5L221.2 354.8L269.0 355.0L269.0 417.0L269.0 479.0L160.0 479.0L51.0 479.0L51.0 417.0ZM51.0 274.5L51.0 212.0L281.2 212.1L511.5 212.3L518.2 212.7L525.0 213.2L525.0 275.1L525.0 337.0L288.0 337.0L51.0 337.0L51.0 274.5ZM211.2 195.2L51.0 195.0L51.0 133.0L51.0 71.0L72.7 70.8L94.5 70.5L241.8 70.8L389.0 71.0L389.0 133.0L389.0 195.0L384.2 195.2L379.5 195.4L375.5 195.4L371.5 195.5L211.2 195.2Z"></path></svg><span lang="en">Taiwan Youth<br>Economics Academy</span></a>
 <nav aria-label="主選單"><a href="../../zh/yield/">YIELD</a><a href="../../zh/8bitmoney/">8.bit.money</a><a href="../../zh/10-bucks-says/">10 Bucks Says</a><a href="../../zh/about/">關於</a><a href="../../zh/yield/guests/">給來賓</a><a href="../../zh/schools/">給學校</a><a class="lang" href="../../contact/" lang="en">English</a><a class="cta" href="../../zh/contact/" aria-current=page>聯絡我們</a></nav><a class="cta" href="../../zh/contact/">聯絡我們</a><details><summary>選單</summary><nav aria-label="選單"><a href="../../zh/yield/">YIELD</a><a href="../../zh/8bitmoney/">8.bit.money</a><a href="../../zh/10-bucks-says/">10 Bucks Says</a><a href="../../zh/about/">關於</a><a href="../../zh/yield/guests/">給來賓</a><a href="../../zh/schools/">給學校</a><a class="lang" href="../../contact/" lang="en">English</a><a class="cta" href="../../zh/contact/" aria-current=page>聯絡我們</a></nav></details></header>
 <main id="main">
@@ -482,5 +472,5 @@ img[style*="data:image"]{background-size:100% 100%}
 <div><h2>追蹤 YIELD</h2><ul><li><a href="https://www.youtube.com/@yield_tyea" target="_blank" rel="noopener">YouTube<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.instagram.com/yield_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.tiktok.com/@yield_tyea" target="_blank" rel="noopener">TikTok<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.threads.com/@yield_tyea" target="_blank" rel="noopener">Threads<span class="vh"> （另開新分頁）</span></a></li></ul></div>
 <div><h2>追蹤 8.bit.money</h2><ul><li><a href="https://www.instagram.com/8.bit.mone_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li></ul></div></div>
 <div class="legal"><span>本內容僅供教育分享，不構成任何投資建議。</span><span lang="en">For educational purposes only. Not investment advice.</span><span>© 2026 TYEA</span></div></footer>
-<script src="../../site.js?v=04aca423"></script>
+<script src="../../site.js?v=a87bae81"></script>
 </body></html>
