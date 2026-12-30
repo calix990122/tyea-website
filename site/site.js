@@ -200,7 +200,7 @@ $$('.clock').forEach(c=>{
 addEventListener('load',()=>{
   if(navigator.connection&&navigator.connection.saveData)return;
   const r=document.body.dataset.root;
-  setTimeout(()=>['img/ep3-s.webp','img/ep2-s.webp','img/ep1-s.webp','img/covers/expiring-money.webp','img/city.png','reel/00.webp','globe.json'].forEach(f=>{if(f.endsWith('json'))fetch(r+f).catch(()=>{});else new Image().src=r+f}),600);
+  setTimeout(()=>['img/ep3-s.webp','img/ep2-s.webp','img/ep1-s.webp','reel/00.webp','globe.json'].forEach(f=>{if(f.endsWith('json'))fetch(r+f).catch(()=>{});else new Image().src=r+f}),600);
 });
 
 $$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{

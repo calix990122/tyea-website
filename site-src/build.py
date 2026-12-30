@@ -18,6 +18,7 @@ def pics(body,root):
     def f(m):
         tag=m.group(0);src=re.search(r'src="([^"]*)"',tag).group(1);q=src[len(root):] if root else src
         if not re.match(r'img/(covers|shorts|ep\d)',q):return tag
+        if q.startswith('img/covers/'):return tag.replace(' loading="lazy"','').replace(src,b64(q))
         n[0]+=1;tag=tag.replace(' loading="lazy"','')
         x=f' decoding="async" fetchpriority="{"high" if n[0]==1 else "low"}" style="background-image:url({preview(q)})"'
         if re.match(r'img/ep\d\.webp',q):x+=f' srcset="{src.replace(".webp","-s.webp")} 720w, {src} 1280w" sizes="{"100vw" if "bigthumb" in body[max(0,m.start()-160):m.start()] else "(max-width:800px) 100vw, 45vw"}"'
@@ -103,6 +104,11 @@ def yurl(e,t=0):return f"https://www.youtube.com/watch?v={e['id']}"+(f'&amp;t={t
 def ext(p):return f'<span class="vh"> {p.t("(opens in a new tab)","（另開新分頁）")}</span>'
 B='target="_blank" rel="noopener"'
 NAV=[('yield/index.html','YIELD','YIELD'),('8bitmoney/index.html','8.bit.money','8.bit.money'),('10-bucks-says/index.html',SHOW,SHOW),('about/index.html','About','關於'),('yield/guests/index.html','For guests','給來賓'),('schools/index.html','For schools','給學校'),('contact/index.html','Contact','聯絡')]
+# Styles and the small pixel covers travel inside each page: far fewer requests, and nothing appears late.
+# (A class of 30 opening a page with 60 separate covers at once can look like an attack to the host.)
+b64=lambda f:f"data:image/{f.rsplit('.',1)[1]};base64,"+base64.b64encode(open('site/'+f,'rb').read()).decode()
+CSS=(open('site/site.css').read()+open('site/motion.css').read()).replace('url(img/city.png)',f"url({b64('img/city.png')})")
+assert 'url(img' not in CSS
 def share(p,title,desc):
     # Search engines and link previews.
     if p.path=='404.html':return '<meta name="robots" content="noindex">\n'
@@ -136,8 +142,7 @@ def page(p,title,desc,body,cls='',dlg=False):
 {share(p,title,desc)}<link rel="icon" href="{p.r}icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONT.replace('&','&amp;')}">
-<link rel="stylesheet" href="{p.r}site.css">
-<link rel="stylesheet" href="{p.r}motion.css">
+<style>{CSS}</style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="{cls}" data-root="{p.r}">
