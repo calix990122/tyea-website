@@ -467,6 +467,22 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 @keyframes px-e1{0%{transform:translateX(-100%)}14.29%{transform:translateX(calc(25vw - var(--b)*3))}28.57%{transform:translateX(calc(50vw - var(--b)*3))}42.86%{transform:translateX(calc(62.5vw - var(--b)*3))}57.14%{transform:translateX(calc(62.5vw - var(--b)*3))}71.43%{transform:translateX(calc(81.25vw - var(--b)*3))}85.71%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}100%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}}
 @keyframes px-e2{0%{transform:translateX(-100%)}14.29%{transform:translateX(calc(37.5vw - var(--b)*3))}28.57%{transform:translateX(calc(68.75vw - var(--b)*3))}42.86%{transform:translateX(calc(87.5vw - var(--b)*3))}57.14%{transform:translateX(calc(87.5vw - var(--b)*3))}71.43%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}85.71%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}100%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}}
 @keyframes px-e3{0%{transform:translateX(-100%)}14.29%{transform:translateX(calc(12.5vw - var(--b)*3))}28.57%{transform:translateX(calc(25vw - var(--b)*3))}42.86%{transform:translateX(calc(37.5vw - var(--b)*3))}57.14%{transform:translateX(calc(37.5vw - var(--b)*3))}71.43%{transform:translateX(calc(62.5vw - var(--b)*3))}85.71%{transform:translateX(calc(87.5vw - var(--b)*3))}100%{transform:translateX(calc(100vw + var(--b)*3 - var(--b)*3))}}
+/* 10 Bucks Says is taped off until it opens */
+.taped{position:relative;overflow:clip}.taped .soon{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0}
+.shut{position:relative}
+.tape{--h:clamp(38px,4.1vw,62px);position:absolute;z-index:2;left:50%;width:240vw;margin-left:-120vw;height:var(--h);pointer-events:none;rotate:var(--r);filter:drop-shadow(0 5px 0 #0a0a0a2e)}
+.tape p{display:flex;justify-content:center;align-items:center;height:100%;margin:0;max-width:none;background:linear-gradient(#0a0a0a,#0a0a0a) 0 7%/100% 2px no-repeat,linear-gradient(#0a0a0a,#0a0a0a) 0 93%/100% 2px no-repeat,#ffd60a;color:#0a0a0a}
+.tape b{flex:none;font:800 calc(var(--h)*.52)/1 var(--disp);text-transform:uppercase;white-space:nowrap;padding:0 calc(var(--h)*.42)}
+.tape i{flex:none;width:calc(var(--h)*1.9);height:100%;background:repeating-linear-gradient(-45deg,#0a0a0a 0 calc(var(--h)*.27),#ffd60a 0 calc(var(--h)*.54))}
+.tenhead .shut{margin-bottom:clamp(2.6rem,4.6vw,4.4rem)}
+.tenhead .t1{--r:-3.5deg;top:76%}.tenhead>.t2{--r:24deg;left:91%;top:34%}
+.tenband .tape{top:calc(50% - var(--h)/2);left:-4%;width:150%;margin:0;transform-origin:36% 50%}.tenband .tape p{justify-content:flex-start;overflow:hidden}
+.tenband .t1{--r:-11deg}.tenband .t2{--r:12deg}
+.edge>.t3{--r:-24deg;left:91%;top:62%}
+@media(max-width:800px){.tape{--h:34px}.tenhead{padding-bottom:6.5rem}.tenhead .shut{margin-bottom:3.1rem}.tenhead .t1{top:92%}.tenhead>.t2,.edge>.t3{--r:5deg;left:50%;top:auto;bottom:1.8rem}
+.tenband .tape{left:50%;width:240vw;margin-left:-120vw;transform-origin:50% 50%}.tenband .tape p{justify-content:center}}
+@media(prefers-reduced-motion:no-preference){.tape p{animation:tape .7s cubic-bezier(.2,.8,.2,1) .25s backwards}.t2 p{animation-delay:.6s}.js .tenband:not(.in) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
+@keyframes tape{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -492,5 +508,5 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 <div><h2>追蹤 YIELD</h2><ul><li><a href="https://www.youtube.com/@yield_tyea" target="_blank" rel="noopener">YouTube<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.instagram.com/yield_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.tiktok.com/@yield_tyea" target="_blank" rel="noopener">TikTok<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.threads.com/@yield_tyea" target="_blank" rel="noopener">Threads<span class="vh"> （另開新分頁）</span></a></li></ul></div>
 <div><h2>追蹤 8.bit.money</h2><ul><li><a href="https://www.instagram.com/8.bit.mone_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li></ul></div></div>
 <div class="legal"><span>本內容僅供教育分享，不構成任何投資建議。</span><span lang="en">For educational purposes only. Not investment advice.</span><span>© 2026 TYEA</span></div></footer>
-<script src="../../site.js?v=5871a5e1"></script>
+<script src="../../site.js?v=5875c871"></script>
 </body></html>

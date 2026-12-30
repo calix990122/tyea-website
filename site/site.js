@@ -227,6 +227,8 @@ if(film&&!still&&!saver){
 
 // 8.bit.money: skyline slides, covers pop in.
 const city=$('.city i');if(city&&!calm)jobs.push(()=>city.style.setProperty('--x',Math.round(scrollY*-.35/4)*4+'px'));
+// Home: the tape goes up when you reach the show.
+const shut=$('.tenband');if(shut)new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){shut.classList.add('in');o.disconnect()}},{rootMargin:'0px 0px -35% 0px'}).observe(shut);
 const wall=$('.wall');if(wall)new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){wall.classList.add('in');o.disconnect()}},{rootMargin:'0px'}).observe(wall);
 ask();
 
