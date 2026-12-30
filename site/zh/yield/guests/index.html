@@ -329,6 +329,10 @@ dialog form{display:flex;justify-content:flex-end}dialog .btn{background:var(--g
 .js .B{pointer-events:none}.js .B h2,.js .B .dials,.js .B .bars span{opacity:0}
 .js .lab.on .B{pointer-events:auto}.js .lab.on .A{pointer-events:none}
 .js .B .mark{will-change:transform}
+/* Until site.js has placed the chart on the e, keep it hidden: at full size its bars flash across the screen. No script after 4 s: show the plain logo. */
+.js .lab:not(.up) .B .mark{visibility:hidden}
+.js .lab:not(.up) .A .word-e{animation:e-late 0s 4s forwards}
+@keyframes e-late{to{visibility:visible}}
 }
 .bars span{transition:none}
 /* words light up as you read */
@@ -479,5 +483,5 @@ img[style*="data:image"]{background-size:100% 100%}
 <div><h2>追蹤 YIELD</h2><ul><li><a href="https://www.youtube.com/@yield_tyea" target="_blank" rel="noopener">YouTube<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.instagram.com/yield_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.tiktok.com/@yield_tyea" target="_blank" rel="noopener">TikTok<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.threads.com/@yield_tyea" target="_blank" rel="noopener">Threads<span class="vh"> （另開新分頁）</span></a></li></ul></div>
 <div><h2>追蹤 8.bit.money</h2><ul><li><a href="https://www.instagram.com/8.bit.mone_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li></ul></div></div>
 <div class="legal"><span>本內容僅供教育分享，不構成任何投資建議。</span><span lang="en">For educational purposes only. Not investment advice.</span><span>© 2026 TYEA</span></div></footer>
-<script src="../../../site.js"></script>
+<script src="../../../site.js?v=04aca423"></script>
 </body></html>

@@ -109,6 +109,9 @@ NAV=[('yield/index.html','YIELD','YIELD'),('8bitmoney/index.html','8.bit.money',
 b64=lambda f:f"data:image/{f.rsplit('.',1)[1]};base64,"+base64.b64encode(open('site/'+f,'rb').read()).decode()
 CSS=(open('site/site.css').read()+open('site/motion.css').read()).replace('url(img/city.png)',f"url({b64('img/city.png')})")
 assert 'url(img' not in CSS
+# The page and its script must match, so a changed site.js gets a new address.
+import hashlib
+JSV=hashlib.sha1(open('site/site.js','rb').read()).hexdigest()[:8]
 # The night-sky sheet that covers the screen on the way to 8.bit.money. BOOT opens that page already covered.
 BOOT='''<script>(()=>{const h=document.documentElement;let t=0;try{t=+sessionStorage.getItem('tyea-px');sessionStorage.removeItem('tyea-px')}catch{}
 if(!t||Date.now()-t>8000||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -166,7 +169,7 @@ def page(p,title,desc,body,cls='',dlg=False):
 <div><h2>{t('Follow YIELD','追蹤 YIELD')}</h2><ul>{''.join(f'<li><a href="{h}" {B}>{a}{ext(p)}</a></li>' for a,h in ytl)}</ul></div>
 <div><h2>{t('Follow 8.bit.money','追蹤 8.bit.money')}</h2><ul><li><a href="{IG8}" {B}>Instagram{ext(p)}</a></li></ul></div></div>
 <div class="legal"><span>{t('For educational purposes only. Not investment advice.','本內容僅供教育分享，不構成任何投資建議。')}</span><span lang="{t('zh-Hant-TW','en')}">{t('本內容僅供教育分享，不構成任何投資建議。','For educational purposes only. Not investment advice.')}</span><span>© 2026 TYEA</span></div></footer>
-<script src="{p.r}site.js"></script>
+<script src="{p.r}site.js?v={JSV}"></script>
 </body></html>'''
     out=re.sub(r'(href="[^":]*?)index\.html(?=["#])',lambda m:m.group(1) if m.group(1)!='href="' else 'href="./',out)
     f='site/'+('zh/' if p.z else '')+p.path;os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'w').write(out)
@@ -175,10 +178,15 @@ def nudge(p):
     return f'<div class="nudge"><button type="button" aria-label="{p.t("Previous","上一組")}">{a("M15 4 7 12l8 8")}</button><button type="button" aria-label="{p.t("Next","下一組")}">{a("m9 4 8 8-8 8")}</button></div>'
 # Places named in published videos, pinned on the home globe. Only pin what is really said in a video, with its second.
 # (id, en, zh, latitude, longitude, label side, moments); a moment is (episode number or 8.bit.money video, second, en, zh).
-PLACES=[('taiwan','Taiwan','台灣',23.7,121,'r',[(1,96,'Eric Lin explains what a REIT listed on the Taiwan Stock Exchange is.','林超驊說明在臺灣證券交易所上市的 REIT 是什麼。'),(1,486,'Taoyuan: Lin names TaiMall as one of the properties in his fund.','桃園：林超驊提到臺茂購物中心是基金持有的物件之一。'),(1,562,'Taipei: Xinyi and Da’an, named as prime districts where a first home is hard to buy.','台北：信義計畫區和大安區被點名為精華區，第一間房不容易買。')]),
+PLACES=[('taiwan','Taiwan','台灣',23.7,121,'r',[(1,96,'Eric Lin explains what a REIT listed on the Taiwan Stock Exchange is.','林超驊說明在臺灣證券交易所上市的 REIT 是什麼。'),(1,486,'Taoyuan: Lin names TaiMall as one of the properties in his fund.','桃園：林超驊提到臺茂購物中心是基金持有的物件之一。'),(1,562,'Taipei: Xinyi and Da’an, named as prime districts where a first home is hard to buy.','台北：信義計畫區和大安區被點名為精華區，第一間房不容易買。'),(3,693,'Prof. Yang on dengue fever in Kaohsiung, Tainan and Pingtung, and the worry that it reaches the north as Taiwan warms.','楊睿中談高雄、臺南、屏東的登革熱，以及氣溫上升後會不會擴散到北部。'),(3,982,'Why Prof. Yang thinks Taiwan’s carbon fee is too cheap to change much.','楊睿中為什麼認為臺灣的碳費太便宜，很難帶來改變。')]),
 ('hong-kong','Hong Kong','香港',22.32,114.17,'l',[(1,210,'One stop in Eric Lin’s early career.','林超驊早年職涯的一站。')]),
 ('new-york','New York','紐約',40.71,-74.01,'r',[(1,572,'Lin compares Taipei’s prime districts with Manhattan, where new graduates can’t buy either.','林超驊拿曼哈頓來比較：在那裡，剛畢業的人一樣買不起精華地段。'),(2,235,'Daniel Tseng on starting his day with calls to the US, and the time difference with New York.','曾崇凱談一早就和美國開會，以及和紐約的時差。')]),
-('united-states','United States','美國',39.5,-98.35,'l',[(1,162,'After university in Taiwan, Eric Lin went to the US.','林超驊大學畢業後去了美國。'),(1,422,'Lin says the REIT idea started in the US.','林超驊說，REIT 的概念最早出現在美國。'),('overbooked',0,'The video explains a US rule on paying passengers who are bumped from a full flight.','影片說明美國對於機位超賣、被拒絕登機的乘客該怎麼補償的規定。')])]
+('united-states','United States','美國',39.5,-98.35,'l',[(1,162,'After university in Taiwan, Eric Lin went to the US.','林超驊大學畢業後去了美國。'),(3,91,'Prof. Yang did his PhD and postdoc here before returning to Taiwan.','楊睿中在這裡讀博士、做博士後，之後回到臺灣。'),(1,422,'Lin says the REIT idea started in the US.','林超驊說，REIT 的概念最早出現在美國。'),('overbooked',0,'The video explains a US rule on paying passengers who are bumped from a full flight.','影片說明美國對於機位超賣、被拒絕登機的乘客該怎麼補償的規定。')]),
+('europe','Europe','歐洲',50.85,4.35,'l',[(3,430,'Prof. Yang on heat waves, and why the people hit hardest are often not the ones who emit the most.','楊睿中談熱浪，以及為什麼受害最深的人，往往不是排放最多的人。'),(3,1017,'How the EU’s carbon border tax works, and what it means for Taiwan’s exports.','歐盟的碳邊境稅怎麼運作，對臺灣的出口又代表什麼。')]),
+('berlin','Berlin','柏林',52.52,13.4,'r',[(3,560,'It was around zero on Prof. Yang’s visit, and nobody felt cold. The buildings explain why heat waves are the harder problem.','楊睿中去的時候大約零度，卻不覺得冷。從房子的設計，看熱浪為什麼更難應付。')]),
+('pakistan','Pakistan','巴基斯坦',30.4,69.3,'l',[(3,405,'Prof. Yang’s example of rain patterns changing: a month of rain that fell in one week.','楊睿中舉的例子：原本下一個月的雨，集中在一個禮拜內下完。')]),
+('singapore','Singapore','新加坡',1.35,103.82,'r',[(3,514,'Hot, and still growing well: Prof. Yang on why temperature alone doesn’t decide how an economy does.','天氣熱，經濟成長一樣很好：楊睿中說明為什麼溫度本身不會決定經濟表現。')]),
+('japan','Japan','日本',36.2,138.25,'r',[(3,246,'Prof. Yang on novelist Haruki Murakami, and what running marathons does for his writing.','楊睿中談作家村上春樹，以及跑馬拉松對寫作的幫助。')])]
 def pins(p):
     t=p.t
     return ''.join(f'<button type="button" class="pin {side}" data-place="{i}" data-lat="{la}" data-lon="{lo}" aria-label="{t(f"{a}: see where our videos mention it",f"{b}：看看哪些影片提到這裡")}"><span>{t(a,b)}</span></button>' for i,a,b,la,lo,side,m in PLACES)

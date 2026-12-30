@@ -68,7 +68,7 @@ if(lab){
   const top=()=>lab.getBoundingClientRect().top+scrollY-72;
   B.addEventListener('focusin',()=>{if(live.matches&&p<.88)scrollTo(0,top()+lab.offsetHeight-stage.offsetHeight)});
   A.addEventListener('focusin',()=>{if(live.matches&&p>.2)scrollTo(0,Math.max(0,top()-44))});
-  jobs.push(update);draw();measure();
+  jobs.push(update);draw();measure();update();lab.classList.add('up');
   // On load the bars slide in, and a plain c becomes the e.
   if(calm)intro=1,update();
   else{const t0=performance.now(),run=t=>{intro=clamp((t-t0-250)/900);update();if(intro<1)requestAnimationFrame(run)};requestAnimationFrame(run);setTimeout(()=>{if(intro<1){intro=1;update()}},2500)}

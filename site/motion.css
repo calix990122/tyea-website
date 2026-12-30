@@ -56,6 +56,10 @@
 .js .B{pointer-events:none}.js .B h2,.js .B .dials,.js .B .bars span{opacity:0}
 .js .lab.on .B{pointer-events:auto}.js .lab.on .A{pointer-events:none}
 .js .B .mark{will-change:transform}
+/* Until site.js has placed the chart on the e, keep it hidden: at full size its bars flash across the screen. No script after 4 s: show the plain logo. */
+.js .lab:not(.up) .B .mark{visibility:hidden}
+.js .lab:not(.up) .A .word-e{animation:e-late 0s 4s forwards}
+@keyframes e-late{to{visibility:visible}}
 }
 .bars span{transition:none}
 /* words light up as you read */
