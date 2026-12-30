@@ -288,14 +288,14 @@ if(coin){
   });
 }
 
-// The 10-minute clock on the home page runs once when it comes into view.
+// The 10-minute clock follows the rundown as you scroll.
 $$('.clock').forEach(c=>{
-  if(calm||still)return;
-  const t=$('b',c),i=$$('i',c),set=s=>{s=Math.round(s);t.textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');i.forEach((x,k)=>x.style.setProperty('--f',clamp(s/60-k)))};
-  set(0);new IntersectionObserver((e,o)=>{if(!e.some(x=>x.isIntersecting))return;o.disconnect();const t0=performance.now(),run=n=>{const p=clamp((n-t0)/1500);set(600*(1-(1-p)**3));if(p<1)requestAnimationFrame(run)};requestAnimationFrame(run)},{threshold:.4}).observe(c);
+  if(calm)return;
+  const t=$('b',c),i=$$('i',c),li=$$('.segs li'),set=s=>{s=Math.round(s);t.textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');i.forEach((x,k)=>x.style.setProperty('--f',clamp(s/60-k)))};
+  jobs.push(()=>{const y=innerHeight*.6;let s=0;for(const x of li){const r=x.getBoundingClientRect(),n=+x.dataset.s,f=clamp((y-r.top)/r.height);s+=n*f;x.classList.toggle('now',f>0&&f<1)}set(s)});ask();
 });
 
-// The countdown on the show's page: days, hours, minutes, seconds. It stops at zero.
+// The countdown to the show: days, hours, minutes, seconds. It stops at zero.
 const count=$('.count');
 if(count){
   const b=$$('b',count),tick=()=>{
@@ -304,10 +304,6 @@ if(count){
     if(s)setTimeout(tick,1000-Date.now()%1000+5)};
   tick();
 }
-
-// The rundown lights up the part you are reading.
-const seg=$$('.segs li');
-if(seg.length&&!calm){jobs.push(()=>{const y=innerHeight*.6;for(const x of seg){const r=x.getBoundingClientRect(),f=clamp((y-r.top)/r.height);x.classList.toggle('now',f>0&&f<1)}});ask()}
 
 // Once this page is done, quietly fetch the pictures the next page opens with.
 addEventListener('load',()=>{
