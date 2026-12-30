@@ -37,7 +37,7 @@ RUN=[(25,'Three headlines and a hello','三則頭條，打聲招呼','What’s c
 (65,'Shoutouts and a recap','點名與回顧','A hello to the classes watching, then the whole episode in one sentence.','跟正在看的班級打招呼，再用一句話總結整集。')]
 def clock(kind):return f'<div class="clock" data-clock="{kind}" aria-hidden="true"><b>10:00</b><span>{"<i></i>"*10}</span></div>'
 # Barricade tape: the show is still closed. The words are also in the soon() label, which screen readers get.
-def tape(p,k):return f'<div class="tape {k}" aria-hidden="true"><p>{(f'<b>{p.t("Coming soon","敬請期待")}</b><i></i><b>{p.t(WHEN)}</b><i></i>'*9)}</p></div>'
+def tape(p,k):return f'<div class="tape {k}" aria-hidden="true"><p>{(f'<b>{p.t("Coming soon","敬請期待")}</b><i></i><b>{p.t(WHEN)}</b><i></i>'*9)}</p><u></u></div>'
 def due(p):return p.t('Coming '+WHEN[0],WHEN[1]+'上線')
 def soon(p):return f'<span class="soon">{due(p)}</span>'
 def tell(p):return p.mail('Tell me when 10 Bucks Says is out','10 Bucks Says 上線時請通知我')

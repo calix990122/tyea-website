@@ -484,7 +484,7 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .edge>.t3{--r:-24deg;left:91%;top:62%}
 @media(max-width:800px){.tape{--h:34px}.edge{padding-bottom:6.5rem}.edge>.t3{--r:5deg;left:50%;top:auto;bottom:1.8rem}
 .tenband{padding-top:7.5rem;padding-bottom:9rem}.tenband .shut{max-width:none;margin-top:5.5rem}.tenband .t1{--r:-24deg}.tenband .t2{--r:21deg}}
-@media(prefers-reduced-motion:no-preference){.tape p{animation:tape .6s linear backwards}.t2 p{animation-delay:.15s}.t4 p{animation-delay:.25s}.js .tenband:not(.in) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
+@media(prefers-reduced-motion:no-preference){.tape p{animation:tape .75s linear backwards}.tape u{animation:unroll .75s linear}.tape u::after{animation:spin .75s linear}.t2 :is(p,u),.t2 u::after{animation-delay:.15s}.t4 :is(p,u),.t4 u::after{animation-delay:.25s}.js .tenband:not(.in) .tape u{animation:none}.js .tenband:not(.in) .tape u::after{animation:none}.js .tenband:not(.in) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
 /* the strips are far wider than the screen, so most of the time goes to the middle part people see */
 @keyframes tape{from{clip-path:inset(0 100% 0 0)}10%{clip-path:inset(0 74% 0 0);animation-timing-function:cubic-bezier(.3,.2,.6,.9)}88%{clip-path:inset(0 24% 0 0)}to{clip-path:inset(0)}}
 /* the show's own page: the whole first screen is sealed, and tape stays across the corners all the way down */
@@ -498,9 +498,9 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .corners .c1{--r:45deg;top:calc(var(--h)*1.6);right:calc(var(--h)*1.6);translate:50% 0}
 .corners .c2{--r:-45deg;bottom:calc(var(--h)*1.6);right:calc(var(--h)*1.6);translate:50% 0}
 @media(max-width:800px){.tenhead.closed h1{white-space:normal;font-size:min(24vw,15svh)}.closed .x1{--r:-32deg;top:calc(73% - var(--h)/2)}.closed .x2{--r:29deg;top:calc(73% - var(--h)/2)}}
-@media(prefers-reduced-motion:no-preference){.x2 p{animation-delay:.08s}.x3 p{animation-delay:.16s}.x4 p{animation-delay:.22s}.x5 p{animation-delay:.28s}.x6 p{animation-delay:.32s}.corners p{animation-delay:.36s}
+@media(prefers-reduced-motion:no-preference){.x2 :is(p,u),.x2 u::after{animation-delay:.08s}.x3 :is(p,u),.x3 u::after{animation-delay:.16s}.x4 :is(p,u),.x4 u::after{animation-delay:.22s}.x5 :is(p,u),.x5 u::after{animation-delay:.28s}.x6 :is(p,u),.x6 u::after{animation-delay:.32s}.corners :is(p,u),.corners u::after{animation-delay:.36s}
 /* arriving from another page: no tape until the three bars are gone, then it goes on strip by strip */
-[data-pt] :is(.closed,.corners,.seam) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
+[data-pt] :is(.closed,.corners,.seam) .tape :is(u,p){animation:none}[data-pt] :is(.closed,.corners,.seam) .tape p{clip-path:inset(0 100% 0 0)}}
 /* locked down: tape of different widths over the title and corners too, and over every join further down */
 .closed .x4{--r:-5deg;--h:clamp(34px,4.2vw,70px);top:clamp(10rem,31svh,21rem)}
 .closed .x5{--r:-38deg;--h:clamp(36px,5vw,84px);left:9%;top:9%}
@@ -510,6 +510,13 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .seam .s1{--r:-2.5deg}.seam .s2{--r:3deg}
 @media(max-width:800px){.closed .x4{top:42%}.closed .x5{left:5%;top:6%}.closed .x6{left:92%;top:44%}}
 .when{width:max-content;max-width:100%;background:#ffd60a;color:#0a0a0a;font:800 clamp(1.15rem,1.7vw,1.6rem)/1.2 var(--disp);padding:.4rem .75rem;margin:0 0 1.1rem}.stack .when{margin:1rem auto 0}
+/* the roll: <u> is as wide as its strip and slides with the strip's cut edge, so the roll always sits where the tape ends */
+.tape u{position:absolute;inset:0;opacity:0}
+.tape u::after{content:"";position:absolute;right:calc(var(--h)*-1.5);top:calc(var(--h)*-.55);width:calc(var(--h)*2.1);height:calc(var(--h)*2.1);border-radius:50%;
+background:radial-gradient(closest-side,#0a0a0a 0 31%,#c89b5f 32% 43%,#0a0a0a 44% 46%,#ffd60a 47% 55%,#0000 56% 60%,#ffd60a 61% 68%,#d9ae00 69% 70%,#ffd60a 71% 76%,#0000 77% 81%,#ffd60a 82% 88%,#d9ae00 89% 90%,#ffd60a 91% 95%,#0a0a0a 96%),repeating-conic-gradient(#0a0a0a 0 38deg,#ffd60a 0 120deg);
+-webkit-mask:radial-gradient(closest-side,#0000 29%,#000 30%);mask:radial-gradient(closest-side,#0000 29%,#000 30%)}
+@keyframes unroll{from{transform:translateX(-100%);opacity:1}10%{transform:translateX(-74%);animation-timing-function:cubic-bezier(.3,.2,.6,.9)}88%{transform:translateX(-24%)}to{transform:none;opacity:1}}
+@keyframes spin{from{transform:scale(1.15)}to{transform:rotate(2.5turn) scale(.6)}}
 </style>
 <script>document.documentElement.classList.add('js')</script><script>addEventListener('pagereveal',e=>{const v=e.viewTransition,h=document.documentElement;if(!v)return;h.dataset.pt='on';
 const end=()=>{if(h.dataset.pt){delete h.dataset.pt;dispatchEvent(new Event('px-reveal'))}};v.ready.catch(end);v.finished.then(end,end);setTimeout(end,3000)})</script>
