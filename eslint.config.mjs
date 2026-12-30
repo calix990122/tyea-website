@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Agent tooling, including temporary git worktrees with their own builds.
     ".claude/**",
+    // The live site is plain, hand-written HTML/CSS/JS.
+    "site/**",
   ]),
 ]);
 
