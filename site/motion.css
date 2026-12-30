@@ -211,8 +211,9 @@ background:repeating-conic-gradient(var(--c) 0 25%,#0000 0 50%) 0 0/calc(var(--b
 .edge>.t3{--r:-24deg;left:91%;top:62%}
 @media(max-width:800px){.tape{--h:34px}.edge{padding-bottom:6.5rem}.edge>.t3{--r:5deg;left:50%;top:auto;bottom:1.8rem}
 .tenband{padding-top:7.5rem;padding-bottom:9rem}.tenband .shut{max-width:none;margin-top:5.5rem}.tenband .t1{--r:-24deg}.tenband .t2{--r:21deg}}
-@media(prefers-reduced-motion:no-preference){.tape p{animation:tape .7s cubic-bezier(.2,.8,.2,1) .25s backwards}.t2 p{animation-delay:.6s}.js .tenband:not(.in) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
-@keyframes tape{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:no-preference){.tape p{animation:tape 1s linear .25s backwards}.t2 p{animation-delay:.6s}.js .tenband:not(.in) .tape p{animation:none;clip-path:inset(0 100% 0 0)}}
+/* the strips are far wider than the screen, so most of the time goes to the middle part people see */
+@keyframes tape{from{clip-path:inset(0 100% 0 0)}10%{clip-path:inset(0 74% 0 0);animation-timing-function:cubic-bezier(.3,.2,.6,.9)}88%{clip-path:inset(0 24% 0 0)}to{clip-path:inset(0)}}
 /* the show's own page: the whole first screen is sealed, and tape stays across the corners all the way down */
 .closed{height:calc(100svh - 116px);min-height:420px;max-height:1100px;text-align:center;padding-block:clamp(2.5rem,8svh,6rem) 0}
 .tenhead.closed h1{font-size:clamp(3.4rem,min(13.2vw,25svh),15rem);line-height:.86;white-space:nowrap}
