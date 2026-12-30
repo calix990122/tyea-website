@@ -173,7 +173,7 @@ const coin=$('.coin1');
 if(coin){
   const list=JSON.parse($('#qs').textContent),q=$('.say .vh'),ty=$('.say .ty'),im=$('.say img'),ci=$('img',coin);let bag=[],timer;
   const type=t=>{clearInterval(timer);if(calm||still){ty.textContent=t;return}let n=0;timer=setInterval(()=>{ty.textContent=t.slice(0,++n);if(n>=t.length)clearInterval(timer)},32)};
-  type(q.textContent);
+  if(root.dataset.pt==='arrive'){ty.textContent='';addEventListener('px-reveal',()=>setTimeout(()=>type(q.textContent),450),{once:true})}else type(q.textContent);
   coin.addEventListener('click',()=>{
     if(!bag.length)bag=list.map((_,i)=>i).filter(i=>list[i][1]!==q.textContent).sort(()=>Math.random()-.5);
     const [s,t]=list[bag.pop()];q.textContent=t;im.style.backgroundImage='none';im.src=im.dataset.base+s+'.webp';type(t);
@@ -202,6 +202,21 @@ addEventListener('load',()=>{
   const r=document.body.dataset.root;
   setTimeout(()=>['img/ep3-s.webp','img/ep2-s.webp','img/ep1-s.webp','reel/00.webp','globe.json'].forEach(f=>{if(f.endsWith('json'))fetch(r+f).catch(()=>{});else new Image().src=r+f}),600);
 });
+
+// Going to 8.bit.money: a night-sky sheet drops in frames, and lifts off the new page (its half is in that page's head).
+if(!calm){
+  const to=e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target||a.origin!==location.origin||!a.pathname.endsWith('/8bitmoney/')||a.pathname===location.pathname)return null;return a.href};
+  const warm=e=>{const u=to(e);if(u&&!$('link[rel=prefetch][href="'+u+'"]')){const l=document.createElement('link');l.rel='prefetch';l.href=u;document.head.append(l)}};
+  addEventListener('pointerover',warm,{passive:true});addEventListener('focusin',warm);
+  addEventListener('click',e=>{
+    const u=to(e);if(!u||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();if(root.dataset.pt)return;
+    warm(e);root.dataset.pt='cover';
+    setTimeout(()=>{root.dataset.pt='hold';try{sessionStorage.setItem('tyea-px',Date.now())}catch{}location.href=u},760);
+    setTimeout(()=>{if(root.dataset.pt==='hold')delete root.dataset.pt},9000);
+  });
+  addEventListener('pageshow',e=>{if(e.persisted)delete root.dataset.pt});
+}
 
 $$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=b.dataset.done}

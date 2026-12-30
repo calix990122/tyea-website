@@ -109,6 +109,13 @@ NAV=[('yield/index.html','YIELD','YIELD'),('8bitmoney/index.html','8.bit.money',
 b64=lambda f:f"data:image/{f.rsplit('.',1)[1]};base64,"+base64.b64encode(open('site/'+f,'rb').read()).decode()
 CSS=(open('site/site.css').read()+open('site/motion.css').read()).replace('url(img/city.png)',f"url({b64('img/city.png')})")
 assert 'url(img' not in CSS
+# The night-sky sheet that covers the screen on the way to 8.bit.money. BOOT opens that page already covered.
+BOOT='''<script>(()=>{const h=document.documentElement;let t=0;try{t=+sessionStorage.getItem('tyea-px');sessionStorage.removeItem('tyea-px')}catch{}
+if(!t||Date.now()-t>8000||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+h.dataset.pt='arrive';addEventListener('pagereveal',e=>{const v=e.viewTransition;if(v){v.ready.catch(()=>{});v.skipTransition()}});
+const end=()=>delete h.dataset.pt,lift=()=>{if(h.dataset.pt!=='arrive')return;h.dataset.pt='reveal';dispatchEvent(new Event('px-reveal'));setTimeout(end,760)};
+addEventListener('DOMContentLoaded',()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,700))]).then(()=>setTimeout(lift,80)));setTimeout(lift,3000)})()</script>'''
+SHEET='<div class="pt" aria-hidden="true"><div class="pt-sheet"><div class="pt-label"><small>TYEA</small><span><b>8.bit.money</b></span><i></i></div></div><s></s></div>'
 def share(p,title,desc):
     # Search engines and link previews.
     if p.path=='404.html':return '<meta name="robots" content="noindex">\n'
@@ -143,10 +150,10 @@ def page(p,title,desc,body,cls='',dlg=False):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONT.replace('&','&amp;')}">
 <style>{CSS}</style>
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js')</script>{BOOT if cls=='bit' else ''}
 </head>
 <body class="{cls}" data-root="{p.r}">
-<a class="skip" href="#main">{t('Skip to content','跳到主要內容')}</a>
+{SHEET}<a class="skip" href="#main">{t('Skip to content','跳到主要內容')}</a>
 {news}<header class="top"><a class="brand" href="{p.u('index.html')}" aria-label="TYEA, {t('home','首頁')}"><svg viewBox="0 0 562 563" aria-hidden="true">{MARK}</svg><span lang="en">Taiwan Youth<br>Economics Academy</span></a>
 <nav aria-label="{t('Main','主選單')}">{links}</nav><a class="cta" href="{p.u('contact/index.html')}">{t('Contact','聯絡我們')}</a><details><summary>{t('Menu','選單')}</summary><nav aria-label="{t('Menu','選單')}">{links}</nav></details></header>
 <main id="main">
