@@ -124,7 +124,7 @@ if(!calm)$$('[data-lit]').forEach(el=>{
 const rail=$('.rail');
 if(rail&&!calm){const li=$$('li',rail);jobs.push(()=>{const r=rail.getBoundingClientRect(),y=innerHeight*.55-r.top;rail.style.setProperty('--play',clamp(y/r.height));let now=-1;li.forEach((x,k)=>{if(x.offsetTop<=y)now=k});if(y>r.height+40)now=-1;li.forEach((x,k)=>x.classList.toggle('now',k===now))})}
 
-// YIELD: a short film in seven parts. One scroll plays one part at its own speed, however hard you scroll.
+// YIELD: a short film in nine parts. One scroll plays one part at its own speed, however hard you scroll.
 const film=$('.film'),saver=navigator.connection&&navigator.connection.saveData;
 if(film&&!still&&!saver){
   const cv=$('canvas',film),cx=cv.getContext('2d'),pin=$('.pin2',film),li=$$('.parts li',film),stops=[0,...film.dataset.stops.split(',').map(Number)],last=stops.length-1;
