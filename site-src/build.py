@@ -197,8 +197,8 @@ def home(p):
 {hush(p)}</div>
 <div class="B"><h2>{t('Lesson one: money can earn money.','第一課：錢也會賺錢。')}</h2>
 <div class="mark"><svg viewBox="0 0 562 563" aria-hidden="true"><path class="full" d="M487 281A206 206 0 1 0 413.4 438.8" fill="none" stroke="currentColor" stroke-width="150"/>{ring}</svg>
-<div class="bars"><div><i style="--w:58.39%"></i><span><em>{t('You put in','你存進去')}</em><b>NT$240,000</b></span></div><div><i style="--w:100%"></i><span><em>{t('You end up with','最後變成')}</em><b>NT$411,034</b></span></div><div><i style="--w:41.61%"></i><span><em>{t('Your yield','多出來的，就是 yield')}</em><b>NT$171,034</b></span></div></div></div>
-<div class="dials"><label for="yr">{t('Save NT$1,000 a month for','每月存 NT$1,000，存')} <output id="yo" for="yr">20</output> {t('years','年')}<input type="range" id="yr" min="1" max="50" value="20"></label>
+<div class="bars" data-cur="{t('$','NT$')}" data-month="{t('50','1000')}"><div><i style="--w:58.39%"></i><span><em>{t('You put in','你存進去')}</em><b>{t('$12,000','NT$240,000')}</b></span></div><div><i style="--w:100%"></i><span><em>{t('You end up with','最後變成')}</em><b>{t('$20,552','NT$411,034')}</b></span></div><div><i style="--w:41.61%"></i><span><em>{t('Your yield','多出來的，就是 yield')}</em><b>{t('$8,552','NT$171,034')}</b></span></div></div></div>
+<div class="dials"><label for="yr">{t('Save $50 a month for','每月存 NT$1,000，存')} <output id="yo" for="yr">20</output> {t('years','年')}<input type="range" id="yr" min="1" max="50" value="20"></label>
 <label for="rt">{t('Growing each year by','每年成長')} <output id="ro" for="rt">5%</output><input type="range" id="rt" min="0" max="10" step="0.5" value="5"></label>
 <p>{t('Given enough years, what your money earns can outgrow what you saved. The growth rate is only an example. Real returns go up and down, and can be negative.','時間夠長，錢賺來的錢，可以比你存的還多。成長率只是舉例，真實的報酬有高有低，也可能是負的。')}</p></div></div>
 </div></div>

@@ -23,7 +23,7 @@ if(lab){
   const stage=$('.stage',lab),A=$('.A',lab),B=$('.B',lab),wm=$('.wm',lab),mark=$('.mark',lab),bars=$('.bars',lab),globe=$('.globe',lab);
   const ty=$('.w-ty',lab),aa=$('.w-a',lab),full=$('.full',lab),texts=[$('h1',A),$('.row',A),$('.hush',A)],after=[$('h2',B),$('.dials',B)];
   const yr=$('#yr'),rt=$('#rt'),out=$$('b',bars),fill=$$('i',bars),lbl=$$('span',bars),logoW=[.6014,.8434,.3879];
-  const nt=n=>'NT$'+Math.round(n).toLocaleString('en-US');
+  const cur=bars.dataset.cur,month=+bars.dataset.month,nt=n=>cur+Math.round(n).toLocaleString('en-US');
   let val=[0,0,0],share=[0,1,0],from={x:0,y:0,s:1},W=1,M=1,p=0,intro=0;
   // Keep each label clear of its bar's end: inside when it fits, just past it when it doesn't.
   const place=()=>{
@@ -58,7 +58,7 @@ if(lab){
   };
   const update=()=>{p=live.matches?through(lab,stage):1;paint()};
   const draw=()=>{
-    const n=yr.value*12,i=rt.value/1200,put=1000*n,end=i?1000*(((1+i)**n-1)/i):put;
+    const n=yr.value*12,i=rt.value/1200,put=month*n,end=i?month*(((1+i)**n-1)/i):put;
     val=[put,end,end-put];share=val.map(v=>v/end);$('#yo').textContent=yr.value;$('#ro').textContent=rt.value+'%';place();paint();
   };
   yr.addEventListener('input',draw);rt.addEventListener('input',draw);
