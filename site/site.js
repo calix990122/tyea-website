@@ -76,28 +76,40 @@ if(lab){
   const hot=window.claude&&window.claude.hot;
   if(hot&&hot.snapshot&&hot.ready){hot.snapshot(()=>({y:yr.value,r:rt.value}));hot.ready(d=>{if(d&&d.y){yr.value=d.y;rt.value=d.r;draw()}})}
 
-  // Dotted globe: drifts around Taiwan, and you can drag it.
-  const cv=$('canvas',globe),cx=cv.getContext('2d'),pin=$('.pin',globe),R=Math.PI/180;
+  // Dotted globe: turns slowly from Taiwan, and you can drag it. Each pin opens the moments our videos mention that place.
+  const cv=$('canvas',globe),cx=cv.getContext('2d'),R=Math.PI/180,box=$('#places');
+  const pins=$$('.pin',globe).map(el=>{const la=el.dataset.lat*R,lo=el.dataset.lon*R;return{el,at:[Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)]}});
   fetch(globe.dataset.src).then(r=>r.json()).then(g=>{
     const bits=atob(g.land),pts=[],gold=Math.PI*(3-Math.sqrt(5));
     for(let i=0;i<g.points;i++){if(!(bits.charCodeAt(i>>3)&1<<(i&7)))continue;const y=1-(2*i+1)/g.points,r=Math.sqrt(1-y*y),c=i*gold;pts.push([r*Math.sin(c),y,r*Math.cos(c)])}
-    const la=23.7*R,lo=121*R,tw=[Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)];
-    let spin=0,drag=null,time=0,last=0,size=0;
+    let lon=112,tilt=16,fly=null,drag=null,last=0,size=0;
     const turn=([x,y,z],a,t)=>{const X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a);return[X,y*Math.cos(t)-Z*Math.sin(t),y*Math.sin(t)+Z*Math.cos(t)]};
     const show=()=>{
       const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(!w)return;
       if(size!==w*d){size=w*d;cv.width=cv.height=size}
-      cx.clearRect(0,0,size,size);const r=size*.485,c=size/2,a=(112+Math.sin(time*.22)*26)*R-spin,t=16*R;
+      cx.clearRect(0,0,size,size);const r=size*.485,c=size/2,a=lon*R,t=tilt*R;
       cx.fillStyle='#fff';cx.beginPath();cx.arc(c,c,r,0,7);cx.fill();cx.strokeStyle='#0a0a0a';cx.lineWidth=2*d;cx.stroke();
       cx.fillStyle='#0a0a0a';
       for(const q of pts){const[x,y,z]=turn(q,a,t);if(z<.02)continue;const k=(1.1+1.5*z)*d*w/560;cx.fillRect(c+x*r-k/2,c-y*r-k/2,k,k)}
-      const[x,y,z]=turn(tw,a,t);pin.style.opacity=z>.1?1:0;pin.style.transform=`translate(${(c+x*r)/d}px,${(c-y*r)/d}px)`;
+      for(const{el,at}of pins){const[x,y,z]=turn(at,a,t);el.style.visibility=z>.16?'visible':'hidden';el.style.transform=`translate(${(c+x*r)/d}px,${(c-y*r)/d}px)`}
     };
-    const loop=t=>{const dt=Math.min(50,t-last);last=t;if(!document.hidden&&p<.6&&stage.getBoundingClientRect().bottom>0){if(!still&&!drag)time+=dt/1000;if(drag||!still||size!==cv.clientWidth*Math.min(2,devicePixelRatio||1))show()}requestAnimationFrame(loop)};
+    const loop=t=>{const dt=Math.min(50,t-last);last=t;if(!document.hidden&&p<.6&&stage.getBoundingClientRect().bottom>0){const wait=drag||fly||box.open||globe.querySelector('.pin:is(:hover,:focus-visible)');
+      if(fly){fly.k=Math.min(1,fly.k+dt/900);const e=ease(fly.k);lon=fly.a+(fly.b-fly.a)*e;tilt=fly.s+(fly.t-fly.s)*e;if(fly.k===1)fly=null;show()}
+      else if(!still&&!wait){lon=(lon+dt*.0045)%360;tilt+=(16-tilt)*dt/2500}
+      if(drag||!still||size!==cv.clientWidth*Math.min(2,devicePixelRatio||1))show()}requestAnimationFrame(loop)};
     show();if(!calm)requestAnimationFrame(loop);
-    cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,s:spin};cv.setPointerCapture(e.pointerId)});
-    cv.addEventListener('pointermove',e=>{if(drag){spin=drag.s+(e.clientX-drag.x)/cv.clientWidth*2.4;if(calm)show()}});
+    cv.addEventListener('pointerdown',e=>{fly=null;drag={x:e.clientX,s:lon};cv.setPointerCapture(e.pointerId)});
+    cv.addEventListener('pointermove',e=>{if(drag){lon=drag.s-(e.clientX-drag.x)/cv.clientWidth*137;if(calm)show()}});
     for(const e of['pointerup','pointercancel'])cv.addEventListener(e,()=>drag=null);
+    // Turn to a place the short way round, and show its moments.
+    const go=id=>{
+      const el=pins.find(q=>q.el.dataset.place===id).el,to=+el.dataset.lon+(innerWidth<800?14:0),b=lon+((to-lon)%360+540)%360-180,t=Math.min(30,+el.dataset.lat);
+      if(calm){lon=b;tilt=t;show()}else fly={a:lon,b,s:tilt,t,k:0};
+      $$('[data-for]',box).forEach(x=>x.hidden=x.dataset.for!==id);$$('.more button',box).forEach(x=>x.setAttribute('aria-pressed',x.dataset.place===id));
+      if(!box.open)box.showModal();
+    };
+    [...pins.map(q=>q.el),...$$('.more button',box)].forEach(x=>x.addEventListener('click',()=>go(x.dataset.place)));
+    box.addEventListener('click',e=>{if(e.target===box)box.close()});
   }).catch(()=>{globe.hidden=true});
 }
 

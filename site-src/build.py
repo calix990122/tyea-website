@@ -173,6 +173,25 @@ def page(p,title,desc,body,cls='',dlg=False):
 def nudge(p):
     a=lambda d:f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="{d}"/></svg>'
     return f'<div class="nudge"><button type="button" aria-label="{p.t("Previous","上一組")}">{a("M15 4 7 12l8 8")}</button><button type="button" aria-label="{p.t("Next","下一組")}">{a("m9 4 8 8-8 8")}</button></div>'
+# Places named in published videos, pinned on the home globe. Only pin what is really said in a video, with its second.
+# (id, en, zh, latitude, longitude, label side, moments); a moment is (episode number or 8.bit.money video, second, en, zh).
+PLACES=[('taiwan','Taiwan','台灣',23.7,121,'r',[(1,96,'Eric Lin explains what a REIT listed on the Taiwan Stock Exchange is.','林超驊說明在臺灣證券交易所上市的 REIT 是什麼。'),(1,486,'Taoyuan: Lin names TaiMall as one of the properties in his fund.','桃園：林超驊提到臺茂購物中心是基金持有的物件之一。'),(1,562,'Taipei: Xinyi and Da’an, named as prime districts where a first home is hard to buy.','台北：信義計畫區和大安區被點名為精華區，第一間房不容易買。')]),
+('hong-kong','Hong Kong','香港',22.32,114.17,'l',[(1,210,'One stop in Eric Lin’s early career.','林超驊早年職涯的一站。')]),
+('new-york','New York','紐約',40.71,-74.01,'r',[(1,572,'Lin compares Taipei’s prime districts with Manhattan, where new graduates can’t buy either.','林超驊拿曼哈頓來比較：在那裡，剛畢業的人一樣買不起精華地段。'),(2,235,'Daniel Tseng on starting his day with calls to the US, and the time difference with New York.','曾崇凱談一早就和美國開會，以及和紐約的時差。')]),
+('united-states','United States','美國',39.5,-98.35,'l',[(1,162,'After university in Taiwan, Eric Lin went to the US.','林超驊大學畢業後去了美國。'),(1,422,'Lin says the REIT idea started in the US.','林超驊說，REIT 的概念最早出現在美國。'),('overbooked',0,'The video explains a US rule on paying passengers who are bumped from a full flight.','影片說明美國對於機位超賣、被拒絕登機的乘客該怎麼補償的規定。')])]
+def pins(p):
+    t=p.t
+    return ''.join(f'<button type="button" class="pin {side}" data-place="{i}" data-lat="{la}" data-lon="{lo}" aria-label="{t(f"{a}: see where our videos mention it",f"{b}：看看哪些影片提到這裡")}"><span>{t(a,b)}</span></button>' for i,a,b,la,lo,side,m in PLACES)
+def places(p):
+    t=p.t;o=''
+    for i,a,b,la,lo,side,ms in PLACES:
+        li=''
+        for src,s,en,zh in ms:
+            if isinstance(src,int):li+=f'<li><a href="{yurl(E[src],s)}" {B}><small>{t(f"YIELD episode {src}, from {mm(s)}",f"YIELD 第 {src} 集，從 {mm(s)} 開始")}</small>{t(en,zh)}{ext(p)}</a></li>'
+            else:li+=f'<li><button type="button" {vbtn(p,src,next(q for k,q,_ in VID if k==src))}><small>{t("8.bit.money video, plays here","8.bit.money 影片，在這裡播放")}</small>{t(en,zh)}</button></li>'
+        o+=f'<div data-for="{i}" hidden><h2>{t(a,b)}</h2><ul>{li}</ul></div>'
+    more=''.join(f'<button type="button" data-place="{x[0]}">{t(x[1],x[2])}</button>' for x in PLACES)
+    return f'<dialog id="places" aria-label="{t("Places in our videos","影片提到的地方")}"><form method="dialog"><button class="btn">{t("Close","關閉")}</button></form>{o}<div class="more">{more}</div></dialog>'
 def hush(p):return f'<button class="hush" type="button" data-off="{p.t("Pause motion","暫停動畫")}" data-on="{p.t("Play motion","播放動畫")}">{p.t("Pause motion","暫停動畫")}</button>'
 def vbtn(p,s,title):return f'data-video="{p.r}v/{s}.mp4" data-title="{esc(title)}"'
 def epath(e):return f"yield/episodes/{e['slug']}/index.html"
@@ -197,7 +216,7 @@ def home(p):
     ring=MARK.split('<path fill="#ff751f"')[0]
     word=f'''<svg class="wm" viewBox="0 0 950 491" role="img" aria-label="TYEA"><clipPath id="aa"><circle cx="815.5" cy="226" r="141.5"/><path d="M815 80H951V370H815Z"/></clipPath><clipPath id="ty"><path d="M0 0H480V91L297 491H0Z"/></clipPath><g class="w-ty"><g clip-path="url(#ty)"><path fill="currentColor" d="{sub[0]}"/></g><path fill="currentColor" d="M403.3 91H478.9L293 491H217Z"/></g><g class="w-a"><g clip-path="url(#aa)"><path fill="currentColor" fill-rule="evenodd" d="{sub[2]}{sub[3]}"/></g></g><svg class="word-e" x="421.2" y="84.1" width="284" height="284.5" viewBox="0 0 562 563">{MARK}</svg></svg>'''
     body=f'''<div class="lab" id="lab"><div class="stage">
-<div class="A"><div class="globe" data-src="{p.r}globe.json"><canvas aria-hidden="true"></canvas><span class="pin">{t('Taiwan','台灣')}</span></div>
+<div class="A"><div class="globe" data-src="{p.r}globe.json"><canvas aria-hidden="true"></canvas>{pins(p)}</div>
 {word}
 <h1>{t('Money lessons school skips.','學校沒教的理財課')}</h1>
 <div class="row"><p class="lead">{t('Taiwan Youth Economics Academy is a student-led initiative that teaches them for free, in two series, with a news show on the way.','Taiwan Youth Economics Academy 是由學生主導的計畫，用兩個免費系列補上這些課，新聞節目也快來了。')}</p><div class="btns"><a class="btn" href="{p.u('yield/index.html')}">{t('Watch YIELD','看 YIELD')}</a><a class="btn alt" href="{p.u('8bitmoney/index.html')}">{t('Play 8.bit.money','玩 8.bit.money')}</a></div></div>
@@ -213,7 +232,7 @@ def home(p):
 <section class="f-cream"><div class="split"><div class="deep stack"><h2>{t('YIELD goes deep.','YIELD 講得深。')}</h2><p class="lead">{t('One professional, about 20 minutes, and the questions students actually have. This is the newest episode, from top to bottom.','一位專業人士、大約 20 分鐘，問學生真的想問的問題。這是最新一集，從頭到尾。')}</p><a class="thumb" href="{epurl(p,e)}"><img src="{p.r}img/ep3.webp" alt="{esc(t('Episode 3 thumbnail with Prof. Ray Yang and host Calix Lu','第 3 集縮圖：楊睿中教授與主持人呂乘曦'))}" width="1280" height="720"><span class="btn">{t('Open episode 3','看第 3 集')}</span></a><p><b>{e['name'][p.z]}</b><br>{esc(t(e['role']))}</p><p><a href="{p.u('yield/index.html')}#episodes">{t('See all three episodes','看全部三集')}</a></p></div><ol class="rail">{rail}</ol></div></section>
 <section class="f-night wide" data-strip><div class="head row"><div class="stack"><h2 class="pxh">{t('8.bit.money goes wide.','8.bit.money 講得廣。')}</h2><p class="lead">{t('One question about money, drawn in pixels, over in a little over a minute. A new video every day, in English.','一個跟錢有關的問題，用像素畫出來，一分鐘多一點講完。每天一支新影片，英文發音。')}</p></div>{nudge(p)}</div><ul class="strip" tabindex="0" aria-label="{t('8.bit.money episodes','8.bit.money 影片')}">{cov}</ul></section>
 <section class="f-mint tenband"><div class="split"><div class="stack">{soon(p)}<h2 lang="en" class="show10">{SHOW}</h2><p class="tag10">{t(TAG)}</p><p class="lead">{t('A news show in English, made for a class to watch together: what happened with money and business, why, and what it means if you’re a teenager.','一個英文新聞節目，為全班一起看而設計：金錢與商業世界發生了什麼事、為什麼，還有跟青少年有什麼關係。')}</p><div class="btns"><a class="btn" href="{p.u('10-bucks-says/index.html')}">{t('See what’s in the 10 minutes','看看這 10 分鐘有什麼')}</a></div></div>{clock('once')}</div></section>
-{involved(p)}'''
+{involved(p)}{places(p)}'''
     page(p,t('TYEA: Money lessons school skips','TYEA：學校沒教的理財課'),t('A student-led initiative teaching the personal finance and economics school never covers, through two free series.','由學生主導的計畫，用兩個免費系列，教學校從來不教的個人理財與經濟學。'),body,dlg=True)
 
 def eprows(p):
