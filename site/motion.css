@@ -50,6 +50,8 @@
 @media(min-height:560px) and (prefers-reduced-motion:no-preference){
 .js .lab{height:calc(100svh - 72px + 105svh)}
 .js .stage{position:sticky;top:72px;height:calc(100svh - 72px);overflow:clip}
+/* phones: room for one more step, where the globe rises whole under the wordmark */
+@media(max-width:800px){.js .lab{height:calc(100svh - 72px + 180svh)}.js .A .hush{bottom:-32px}}
 .js .A,.js .B{position:absolute;inset:0}
 .js .A{bottom:44px}
 .js .A .word-e{visibility:hidden}

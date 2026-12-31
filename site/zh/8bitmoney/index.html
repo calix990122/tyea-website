@@ -323,6 +323,8 @@ dialog form{display:flex;justify-content:flex-end}dialog .btn{background:var(--g
 @media(min-height:560px) and (prefers-reduced-motion:no-preference){
 .js .lab{height:calc(100svh - 72px + 105svh)}
 .js .stage{position:sticky;top:72px;height:calc(100svh - 72px);overflow:clip}
+/* phones: room for one more step, where the globe rises whole under the wordmark */
+@media(max-width:800px){.js .lab{height:calc(100svh - 72px + 180svh)}.js .A .hush{bottom:-32px}}
 .js .A,.js .B{position:absolute;inset:0}
 .js .A{bottom:44px}
 .js .A .word-e{visibility:hidden}
@@ -565,5 +567,5 @@ const end=()=>{if(h.dataset.pt){delete h.dataset.pt;dispatchEvent(new Event('px-
 <div><h2>追蹤 YIELD</h2><ul><li><a href="https://www.youtube.com/@yield_tyea" target="_blank" rel="noopener">YouTube<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.instagram.com/yield_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.tiktok.com/@yield_tyea" target="_blank" rel="noopener">TikTok<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.threads.com/@yield_tyea" target="_blank" rel="noopener">Threads<span class="vh"> （另開新分頁）</span></a></li></ul></div>
 <div><h2>追蹤 8.bit.money</h2><ul><li><a href="https://www.instagram.com/8.bit.mone_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li></ul></div></div>
 <div class="legal"><span>本內容僅供教育分享，不構成任何投資建議。</span><span lang="en">For educational purposes only. Not investment advice.</span><span>© 2026 TYEA</span></div></footer>
-<script src="../../site.js?v=8294b1b7"></script>
+<script src="../../site.js?v=3633df06"></script>
 </body></html>

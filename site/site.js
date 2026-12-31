@@ -24,7 +24,9 @@ if(lab){
   const ty=$('.w-ty',lab),aa=$('.w-a',lab),texts=[$('h1',A),$('.row',A),$('.hush',A)],after=[$('h2',B),$('.dials',B)];
   const yr=$('#yr'),rt=$('#rt'),out=$$('b',bars),fill=$$('i',bars),lbl=$$('span',bars),logoW=[.6014,.8434,.3879];
   const cur=bars.dataset.cur,month=+bars.dataset.month,nt=n=>cur+Math.round(n).toLocaleString('en-US');
-  let val=[0,0,0],share=[0,1,0],from={x:0,y:0,s:1},W=1,M=1,p=0,intro=0;
+  let val=[0,0,0],share=[0,1,0],from={x:0,y:0,s:1},W=1,M=1,p=0,intro=0,raw=0,up={x:0,y:0,s:1};
+  // On phones the hero's words make way first, so the whole globe fits under the wordmark and stays a while.
+  const small=matchMedia('(max-width:800px)');
   // Keep each label clear of its bar's end: inside when it fits, just past it when it doesn't.
   const place=()=>{
     lbl.forEach(s=>s.style.left='');
@@ -40,8 +42,10 @@ if(lab){
     const s=from.s+(1-from.s)*go;
     mark.style.transform=`translate(${from.x*(1-go)}px,${from.y*(1-go)}px) scale(${s})`;
     ty.style.transform=`translateX(${-900*go}px)`;aa.style.transform=`translateX(${1500*go}px)`;
-    globe.style.translate=`${115*go}vw 0`;
-    texts.forEach(e=>{const f=ramp(p,.02,.28);e.style.opacity=1-f;if(!e.matches('.hush'))e.style.transform=`translateY(${-40*f}px)`});
+    const rise=small.matches?ease(ramp(raw,.02,.22)):0;
+    globe.style.translate=`calc(${115*go}vw + ${up.x*rise}px) ${up.y*rise}px`;globe.style.scale=1+(up.s-1)*rise;
+    texts[1].style.pointerEvents=rise>.5?'none':'';
+    texts.forEach(e=>{const f=small.matches&&!e.matches('.hush')?ramp(raw,.02,.14):ramp(p,.02,.28);e.style.opacity=1-f;if(!e.matches('.hush'))e.style.transform=`translateY(${-40*f}px)`});
     after.forEach(e=>e.style.opacity=show);
     fill.forEach((f,k)=>{const l=M*logoW[k]*ease(clamp(intro*1.5-k*.25));f.style.width=l+(share[k]*W-l)*grow+'px'});
     lbl.forEach(e=>e.style.opacity=show);
@@ -53,9 +57,12 @@ if(lab){
     if(live.matches){
       mark.style.transform='none';const b=mark.getBoundingClientRect(),w=wm.getBoundingClientRect(),k=w.width/950;
       from={x:w.left+421.2*k-b.left,y:w.top+84.1*k-b.top,s:284*k/M};
+      // Where the globe ends up on a phone: centred between the wordmark and the bottom of the screen.
+      const box=stage.getBoundingClientRect(),g=globe.offsetWidth,free=box.bottom-w.bottom-20,d=Math.min(free,box.width*.94);
+      up={x:box.width/2-globe.offsetLeft-g/2,y:w.bottom-box.top+4+free/2-globe.offsetTop-g/2,s:d/g};
     }else{mark.style.transform='';[ty,aa,globe,...texts,...after,...lbl].forEach(e=>e.removeAttribute('style'));place()}
   };
-  const update=()=>{p=live.matches?through(lab,stage):1;paint()};
+  const update=()=>{raw=live.matches?through(lab,stage):1;p=live.matches&&small.matches?ramp(raw,.42,1):raw;paint()};
   const draw=()=>{
     const n=yr.value*12,i=rt.value/1200,put=month*n,end=i?month*(((1+i)**n-1)/i):put;
     val=[put,end,end-put];share=val.map(v=>v/end);$('#yo').textContent=yr.value;$('#ro').textContent=rt.value+'%';place();paint();
@@ -66,7 +73,11 @@ if(lab){
   // Tabbing to something that isn't showing yet scrolls to it.
   const top=()=>lab.getBoundingClientRect().top+scrollY-72;
   B.addEventListener('focusin',()=>{if(live.matches&&p<.88)scrollTo(0,top()+lab.offsetHeight-stage.offsetHeight)});
-  A.addEventListener('focusin',()=>{if(live.matches&&p>.2)scrollTo(0,Math.max(0,top()-44))});
+  A.addEventListener('focusin',e=>{
+    if(!live.matches)return;
+    if(small.matches&&globe.contains(e.target)){if(raw<.2||raw>.45)scrollTo(0,top()+(lab.offsetHeight-stage.offsetHeight)*.32)}
+    else if(p>.2||small.matches&&raw>.1&&!e.target.matches('.hush'))scrollTo(0,Math.max(0,top()-44));
+  });
   jobs.push(update);draw();measure();update();lab.classList.add('up');
   // On load the bars slide in, and a plain c becomes the e.
   if(calm)intro=1,update();
@@ -77,7 +88,7 @@ if(lab){
 
   // Dotted globe: turns slowly from Taiwan, and you can drag it. Each pin opens the moments our videos mention that place.
   const cv=$('canvas',globe),cx=cv.getContext('2d'),R=Math.PI/180,box=$('#places');
-  const pins=$$('.pin',globe).map(el=>{const la=el.dataset.lat*R,lo=el.dataset.lon*R;return{el,at:[Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)]}});
+  const pins=$$('.pin',globe).map(el=>{const la=el.dataset.lat*R,lo=el.dataset.lon*R;return{el,l:el.classList.contains('l'),at:[Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)]}});
   fetch(globe.dataset.src).then(r=>r.json()).then(g=>{
     const bits=atob(g.land),pts=[],gold=Math.PI*(3-Math.sqrt(5));
     for(let i=0;i<g.points;i++){if(!(bits.charCodeAt(i>>3)&1<<(i&7)))continue;const y=1-(2*i+1)/g.points,r=Math.sqrt(1-y*y),c=i*gold;pts.push([r*Math.sin(c),y,r*Math.cos(c)])}
@@ -90,7 +101,7 @@ if(lab){
       cx.fillStyle='#fff';cx.beginPath();cx.arc(c,c,r,0,7);cx.fill();cx.strokeStyle='#0a0a0a';cx.lineWidth=2*d;cx.stroke();
       cx.fillStyle='#0a0a0a';
       for(const q of pts){const[x,y,z]=turn(q,a,t);if(z<.02)continue;const k=(1.1+1.5*z)*d*w/560;cx.fillRect(c+x*r-k/2,c-y*r-k/2,k,k)}
-      for(const{el,at}of pins){const[x,y,z]=turn(at,a,t);el.style.visibility=z>.16?'visible':'hidden';el.style.transform=`translate(${(c+x*r)/d}px,${(c-y*r)/d}px)`}
+      for(const{el,at,l}of pins){const[x,y,z]=turn(at,a,t);if(small.matches)el.classList.toggle('l',x<-.45?false:x>.45||l);el.style.visibility=z>.16?'visible':'hidden';el.style.transform=`translate(${(c+x*r)/d}px,${(c-y*r)/d}px)`}
     };
     const loop=t=>{const dt=Math.min(50,t-last);last=t;if(!document.hidden&&p<.6&&stage.getBoundingClientRect().bottom>0){const wait=drag||fly||box.open||globe.querySelector('.pin:is(:hover,:focus-visible)');
       if(fly){fly.k=Math.min(1,fly.k+dt/900);const e=ease(fly.k);lon=fly.a+(fly.b-fly.a)*e;tilt=fly.s+(fly.t-fly.s)*e;if(fly.k===1)fly=null;show()}
