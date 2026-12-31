@@ -431,6 +431,13 @@ img[style*="data:image"]{background-size:100% 100%}
 .top nav a:not(.lang,.cta):is(:hover,:focus-visible,[aria-current])::after{transform:scaleX(1);transform-origin:0 50%}
 .top details nav a:not(.lang,.cta){align-self:flex-start}
 @media(prefers-reduced-motion:reduce){.top nav a:not(.lang,.cta)::after{transition:none}}
+/* phone menu: the panel rolls down from the header and its links settle in; it rolls back up a little faster */
+@media(max-width:960px) and (prefers-reduced-motion:no-preference){
+.js .top details nav{clip-path:inset(0 0 100%);transition:clip-path .24s cubic-bezier(.5,0,.7,.4)}
+.js .top details.on nav{clip-path:inset(0);transition:clip-path .38s cubic-bezier(.2,.8,.2,1)}
+.js .top details nav a{opacity:0;translate:0 -12px;transition:opacity .16s,translate .24s}
+.js .top details.on nav a{opacity:1;translate:0;transition:opacity .28s ease-out,translate .42s cubic-bezier(.2,.8,.2,1);transition-delay:calc(40ms + var(--i,0)*28ms)}
+}
 /* the 10-minute news show */
 .f-mint{--bg:#a9ebc1;--fg:#0a0a0a;--hot:#0b5a3c;background:var(--bg);color:var(--fg)}
 .f-mint .btn:hover{color:#fff}
@@ -554,5 +561,5 @@ background:radial-gradient(closest-side,#241703 0 30%,#c89b5f 31% 43%,#0a0a0a 44
 <div><h2>追蹤 YIELD</h2><ul><li><a href="https://www.youtube.com/@yield_tyea" target="_blank" rel="noopener">YouTube<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.instagram.com/yield_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.tiktok.com/@yield_tyea" target="_blank" rel="noopener">TikTok<span class="vh"> （另開新分頁）</span></a></li><li><a href="https://www.threads.com/@yield_tyea" target="_blank" rel="noopener">Threads<span class="vh"> （另開新分頁）</span></a></li></ul></div>
 <div><h2>追蹤 8.bit.money</h2><ul><li><a href="https://www.instagram.com/8.bit.mone_tyea/" target="_blank" rel="noopener">Instagram<span class="vh"> （另開新分頁）</span></a></li></ul></div></div>
 <div class="legal"><span>本內容僅供教育分享，不構成任何投資建議。</span><span lang="en">For educational purposes only. Not investment advice.</span><span>© 2026 TYEA</span></div></footer>
-<script src="../../../site.js?v=34fc9704"></script>
+<script src="../../../site.js?v=8294b1b7"></script>
 </body></html>

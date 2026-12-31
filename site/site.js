@@ -322,5 +322,15 @@ $$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
   catch{getSelection().selectAllChildren($('#addr'))}
 }));
 const m=$('.top details');
-if(m){m.addEventListener('keydown',e=>{if(e.key==='Escape'){m.open=false;$('summary',m).focus()}});$$('a',m).forEach(a=>a.addEventListener('click',()=>m.open=false))}
+if(m){
+  // The panel stays in the page until it has rolled back up, and a tap halfway turns it around.
+  let t,closing=false;$$('a',m).forEach((a,i)=>a.style.setProperty('--i',i));
+  const show=()=>{clearTimeout(t);closing=false;m.open=true;m.offsetHeight;m.classList.add('on')};
+  const hide=()=>{clearTimeout(t);closing=true;m.classList.remove('on');if(calm)m.open=false;else t=setTimeout(()=>m.open=false,250)};
+  $('summary',m).addEventListener('click',e=>{e.preventDefault();m.classList.contains('on')?hide():show()});
+  // Opened some other way, such as the browser's own page search.
+  m.addEventListener('toggle',()=>{if(m.open&&!closing&&!m.classList.contains('on'))show()});
+  m.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){hide();$('summary',m).focus()}});
+  $$('a',m).forEach(a=>a.addEventListener('click',hide));
+}
 }
