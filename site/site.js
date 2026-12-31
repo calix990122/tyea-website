@@ -21,7 +21,7 @@ const lab=$('#lab');
 if(lab){
   const live=matchMedia('(min-height:560px) and (prefers-reduced-motion:no-preference)');
   const stage=$('.stage',lab),A=$('.A',lab),B=$('.B',lab),wm=$('.wm',lab),mark=$('.mark',lab),bars=$('.bars',lab),globe=$('.globe',lab);
-  const ty=$('.w-ty',lab),aa=$('.w-a',lab),full=$('.full',lab),texts=[$('h1',A),$('.row',A),$('.hush',A)],after=[$('h2',B),$('.dials',B)];
+  const ty=$('.w-ty',lab),aa=$('.w-a',lab),texts=[$('h1',A),$('.row',A),$('.hush',A)],after=[$('h2',B),$('.dials',B)];
   const yr=$('#yr'),rt=$('#rt'),out=$$('b',bars),fill=$$('i',bars),lbl=$$('span',bars),logoW=[.6014,.8434,.3879];
   const cur=bars.dataset.cur,month=+bars.dataset.month,nt=n=>cur+Math.round(n).toLocaleString('en-US');
   let val=[0,0,0],share=[0,1,0],from={x:0,y:0,s:1},W=1,M=1,p=0,intro=0;
@@ -41,7 +41,6 @@ if(lab){
     mark.style.transform=`translate(${from.x*(1-go)}px,${from.y*(1-go)}px) scale(${s})`;
     ty.style.transform=`translateX(${-900*go}px)`;aa.style.transform=`translateX(${1500*go}px)`;
     globe.style.translate=`${115*go}vw 0`;
-    full.style.opacity=ramp(p,.3,.6);
     texts.forEach(e=>{const f=ramp(p,.02,.28);e.style.opacity=1-f;if(!e.matches('.hush'))e.style.transform=`translateY(${-40*f}px)`});
     after.forEach(e=>e.style.opacity=show);
     fill.forEach((f,k)=>{const l=M*logoW[k]*ease(clamp(intro*1.5-k*.25));f.style.width=l+(share[k]*W-l)*grow+'px'});
@@ -54,7 +53,7 @@ if(lab){
     if(live.matches){
       mark.style.transform='none';const b=mark.getBoundingClientRect(),w=wm.getBoundingClientRect(),k=w.width/950;
       from={x:w.left+421.2*k-b.left,y:w.top+84.1*k-b.top,s:284*k/M};
-    }else{mark.style.transform='';[ty,aa,globe,full,...texts,...after,...lbl].forEach(e=>e.removeAttribute('style'));place()}
+    }else{mark.style.transform='';[ty,aa,globe,...texts,...after,...lbl].forEach(e=>e.removeAttribute('style'));place()}
   };
   const update=()=>{p=live.matches?through(lab,stage):1;paint()};
   const draw=()=>{
