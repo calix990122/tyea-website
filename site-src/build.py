@@ -48,6 +48,7 @@ def tell(p):return p.mail('Tell me when 10 Bucks Says is out','10 Bucks Says 上
 from urllib.parse import quote
 MARK=open('site-src/mark.svg').read();WORD=open('site-src/word.svg').read()
 EX=json.load(open('site-src/eps.json'));COV=json.load(open('site-src/covers.json'));COV.sort(reverse=True)
+BIT_OUT='40+' # 8.bit.money episodes POSTED (not just built), rounded down to ten. Calix's count: 49 on 31 Dec 2026
 MAIL='chenghsilu@gmail.com';IG8='https://www.instagram.com/8.bit.mone_tyea/'
 YT='https://www.youtube.com/@yield_tyea'
 esc=lambda s:html.escape(s,quote=True)
@@ -320,7 +321,7 @@ def about(p):
     note=EX_NOTE[p.z]
     vals=[('Free, and in two languages','免費，中英文都看得懂','Everything TYEA makes costs nothing to watch, and every YIELD episode has English and Traditional Chinese subtitles.','看 TYEA 的內容完全不用錢，YIELD 每一集都有中英雙語字幕。'),('Real mechanisms, not hype','把原理講清楚，不誇大','On YIELD, people who do the work explain what a REIT is or where a first paycheck went. On 8.bit.money, it is one mechanism at a time.','在 YIELD，真的在做這行的人會告訴你 REIT 是什麼、他的第一份薪水花到哪去了。在 8.bit.money，一次只講懂一個觀念。'),('A series, not an event','一直做下去，不是辦一次就結束','Every YIELD episode follows the same format, and 8.bit.money posts a new video every day.','YIELD 每一集都照同樣的形式做，8.bit.money 每天都有新影片。'),('Global but grounded','來賓來自世界，節目做給台灣','We aim for about 80% international and 20% Taiwan-based guests, and make every episode for students in Taiwan.','我們希望來賓大約八成來自國外、兩成來自台灣，但每一集都是做給台灣學生看的。')]
     tl=''.join(f'<li><time>{t(E[n]["dt"])}</time><div><h3><a href="{epurl(p,E[n])}">{t(f"Episode {n}: {E[n]["short"][0]}",f"第 {n} 集：{E[n]["short"][1]}")}</a></h3><p>{esc(t(E[n]["role"]))}</p></div></li>' for n in(3,2,1))
-    facts=[('2026',t('TYEA started','TYEA 創立')),('3',t('YIELD episodes out','集 YIELD 已上線')),('10',t('YIELD Shorts on YouTube','支 YouTube 短影音')),('13–20',t('the ages YIELD is made for','歲，YIELD 設定的觀眾年齡'))]
+    facts=[('2026',t('TYEA started','TYEA 創立')),('3',t('YIELD episodes out','集 YIELD 已上線')),(BIT_OUT,t('8.bit.money episodes out','集 8.bit.money <span style="white-space:nowrap">已上線</span>')),('13–20',t('the ages YIELD is made for','歲，YIELD 設定的觀眾年齡'))]
     body=f'''<section class="phead"><h1>{t('So nobody learns money alone at 22','別等到 22 歲，才一個人摸索怎麼管錢')}</h1><p class="lead">{t('Taiwan Youth Economics Academy (TYEA) is a student-led initiative teaching the personal finance and economics school never covers, in formats teenagers actually watch.','Taiwan Youth Economics Academy（TYEA）由學生發起，用青少年真的會想看的方式，聊學校沒教的理財和經濟。')}</p></section>
 <section class="f-orange"><div class="split"><div class="deep stack"><h2>{t('A note from the founder','創辦人的話')}</h2><p><b>{t('Cheng-Hsi (Calix) Lu','呂乘曦 Calix Lu')}</b><br>{t('Founder of TYEA and host of YIELD','TYEA 創辦人、YIELD 主持人')}</p></div><div class="stack">{''.join(f'<p class="note">{x}</p>' for x in note)}</div></div></section>
 <section><dl class="facts">{''.join(f'<div><dt>{b}</dt><dd>{a}</dd></div>' for a,b in facts)}</dl></section>
