@@ -126,6 +126,9 @@ JSV=hashlib.sha1(open('site/site.js','rb').read()).hexdigest()[:8]
 # Opening 8.bit.money: the site's three-bar page change in pixel colours. The bars exist only while the browser runs that transition.
 BOOT='''<script>addEventListener('pagereveal',e=>{const v=e.viewTransition,h=document.documentElement;if(!v)return;h.dataset.pt='on';
 const end=()=>{if(h.dataset.pt){delete h.dataset.pt;dispatchEvent(new Event('px-reveal'))}};v.ready.catch(end);v.finished.then(end,end);setTimeout(end,3000)})</script>'''
+# Visitor counts: Vercel Web Analytics, no cookies. Works only while Web Analytics is on in the Vercel project; a deploy must follow switching it on.
+STATS='''<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>'''
 BARS='<div class="pt" aria-hidden="true"><i></i><i></i><i></i></div>'
 def share(p,title,desc):
     # Search engines and link previews.
@@ -178,6 +181,7 @@ def page(p,title,desc,body,cls='',dlg=False):
 <div><h2>{t('Follow 8.bit.money','追蹤 8.bit.money')}</h2><ul><li><a href="{IG8}" {B}>Instagram{ext(p)}</a></li></ul></div></div>
 <div class="legal"><span>{t('For educational purposes only. Not investment advice.','本內容僅供教育分享，不構成任何投資建議。')}</span><span lang="{t('zh-Hant-TW','en')}">{t('本內容僅供教育分享，不構成任何投資建議。','For educational purposes only. Not investment advice.')}</span><span>© 2026 TYEA</span></div></footer>
 <script src="{p.r}site.js?v={JSV}"></script>
+{STATS}
 </body></html>'''
     out=re.sub(r'(href="[^":]*?)index\.html(?=["#])',lambda m:m.group(1) if m.group(1)!='href="' else 'href="./',out)
     f='site/'+('zh/' if p.z else '')+p.path;os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'w').write(out)

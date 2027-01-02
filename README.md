@@ -6,6 +6,7 @@
 - **Looks and behaviour:** `site/site.css`, `site/motion.css`, `site/site.js`. The build copies the two CSS files and the small covers into every page, so run it after changing them. Pictures are in `site/img/`, videos in `site/v/`, the YIELD opening film in `site/v/opening-1080.mp4` (`-720` for phones). Its nine scroll parts end at the seconds in `data-stops` in `build.py`.
 - **A new YIELD episode:** add an entry to `E` in `site-src/build.py` (copy episode 3's), and the news banner, lists and loops that name episodes `3,2,1`. Add `site/img/epN.webp` (1280×720), `epN-s.webp` (720×405) and `site/img/share/epN.jpg` (1280×720), plus each Short's cover in `site/img/shorts/`.
 - **A pin on the home globe:** add an entry to `PLACES` in `site-src/build.py`. Only pin places really said in a published video, with the second they come up.
+- **Visitor numbers:** Vercel Web Analytics (no cookies), added to every page by `STATS` in `site-src/build.py`. See them in the Vercel project under Analytics. Google Search Console is verified by the `google-site-verification` tag in `build.py`: don't remove it.
 - **The site's address** is `BASE` in `site-src/build.py`. Change it when the site gets its own domain.
 - **To bring the previous site back:** delete `vercel.json` and push. The previous Next.js site (`src/`, `public/`, `package.json`) is still here and builds as before. Everything below this line describes that previous site.
 
