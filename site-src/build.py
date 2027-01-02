@@ -49,7 +49,7 @@ from urllib.parse import quote
 MARK=open('site-src/mark.svg').read();WORD=open('site-src/word.svg').read()
 EX=json.load(open('site-src/eps.json'));COV=json.load(open('site-src/covers.json'));COV.sort(reverse=True)
 BIT_OUT='40+' # 8.bit.money episodes POSTED (not just built), rounded down to ten. Calix's count: 49 on 31 Dec 2026
-MAIL='chenghsilu@gmail.com';IG8='https://www.instagram.com/8.bit.mone_tyea/'
+MAIL='chenghsilu@gmail.com';IG8='https://www.instagram.com/8.bit.money.tyea/'
 YT='https://www.youtube.com/@yield_tyea'
 esc=lambda s:html.escape(s,quote=True)
 mm=lambda s:f'{s//60}:{s%60:02d}'
